@@ -1,0 +1,22 @@
+{
+  "package": "DPN_Operational_Control_v0.13.0_LINKED_PROGRAM_HEALTH",
+  "version": "0.13.0",
+  "features": [
+    "unified DPN identity with MFA and OAuth groundwork",
+    "signed Integration Fabric events, inbox, acknowledgements, and durable deliveries",
+    "linked program health contract with heartbeat freshness and persisted telemetry",
+    "simpler NEXUS topology health cards and operator link flow",
+    "service and agent heartbeat decay, workflow automation, and readiness reporting"
+  ],
+  "verification": {
+    "python_tests": "47 passed",
+    "ui_tests": "7 passed",
+    "compile_checks": "python compileall + node --check"
+  },
+  "repository": {
+    "name": "DPN-Operational-Control",
+    "source_version": "0.13.0",
+    "ci": "Python compile + pytest + Node syntax/UI tests",
+    "runtime_state_committed": false
+  }
+}

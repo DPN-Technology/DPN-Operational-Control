@@ -1,0 +1,17 @@
+{
+  "bind_host": "127.0.0.1",
+  "bind_port": 8844,
+  "database_mode": "sqlite-local",
+  "telemetry_interval_seconds": 5,
+  "telemetry_retention_samples": 7200,
+  "event_log_retention": 5000,
+  "auto_incident_on_critical": true,
+  "session_hours": 12,
+  "mfa_required_clearance": 3,
+  "trusted_device_days": 30,
+  "identity_issuer": "dpn://identity",
+  "legacy_agent_key_enabled": true,
+  "privileged_commands_enabled": false,
+  "workflow_engine_enabled": true,
+  "notes": "Secrets such as password_pepper, agent_master_key, integration_master_key, instance_id and legacy agent_key are generated automatically and must not be copied from an example file."
+}

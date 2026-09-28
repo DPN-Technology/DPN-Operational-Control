@@ -1,0 +1,1 @@
+{"integration_id":"INT-ECS","name":"DPN ECS","project_id":"DPN-PROJ-0002","kind":"INFRASTRUCTURE","version":"3.4.1","capabilities":["telemetry","commands","assets","events"],"topics":["integration.heartbeat","infrastructure.telemetry","operations.context"]}

@@ -1,0 +1,23 @@
+name: Feature request
+description: Propose an operational capability
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Operational problem
+      description: What real workflow or reliability problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Describe behavior and operator impact rather than implementation only.
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security / trust-boundary impact

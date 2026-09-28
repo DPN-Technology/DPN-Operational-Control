@@ -1,0 +1,82 @@
+# DPN Operational Control v0.13.0 - Advanced Control Fabric
+
+v0.13.0 turns the Control Server into a more complete operational fabric: authenticated operators, enrolled agents, live topology, signed integrations, durable delivery acknowledgements, workflow automation, and readiness reporting share one control plane.
+
+
+## Repository status
+
+**Current source release:** `0.13.0`  
+**Repository posture:** private DPN Technology source repository  
+**Verified before repository import:** 47 Python tests passed, 7 Node UI behavior tests passed, Python compile checks passed, and `app/static/app.js` passed `node --check`.
+
+The repository intentionally excludes deployment state and generated credentials. Large editable/binary documentation artifacts from the source archive are represented by searchable Markdown in the repository; release archives remain the place for those original binary document formats. The operator UI uses the repository-native SVG DPN mark so the source tree stays lightweight and diff-friendly. CI verifies the control plane and UI behavior on Windows and Linux, Dependabot watches Python/GitHub Actions dependencies, and a scheduled dependency audit checks known Python vulnerabilities.
+
+## Repository layout
+
+```text
+app/                 FastAPI control plane + operator web UI
+agent/               Endpoint agent + Windows agent service tooling
+config/              Safe example configuration only
+integrations/         First-party integration manifests
+sdk/                  Python + TypeScript integration SDKs
+tests/                API, identity, automation, agent, health, and UI tests
+docs/                 Architecture, administration, security, and build guidance
+.github/              CI, dependency audit, ownership, PR, and issue templates
+runtime_data/         Deployment state location (ignored except README)
+```
+
+## What's working in this build
+
+- FastAPI control server with a dark operator console and WebSocket pulse stream
+- SQLite local runtime with additive startup migrations and automatic local secret generation
+- Unified DPN Identity: session RBAC, MFA, forced password change, OAuth/OIDC authorization code + PKCE, refresh tokens, device authorization, client credentials, JWKS, introspection, and revocation
+- Agent lifecycle: enrollment, nonce replay protection, signed command polling, atomic claims, idempotent completion, durable completion journal, Windows service controls, telemetry, event ingestion, and critical-action failure reporting
+- Operations workspace: project/service/asset editing, service dependencies with cycle rejection, maintenance windows, topology blast radius, service heartbeat decay, project health rollups, alert rules, incident command, and evidence/task tracking
+- Integration Fabric: HMAC-signed events, domain-separated inbox and acknowledgement signatures, destination-bound durable deliveries, local consumption, route health, latency rollups, heartbeat decay, and credential rotation
+- Linked program health: one-click program linking, signed heartbeat contract, live ONLINE / DEGRADED / OFFLINE topology nodes, heartbeat age, route/event counts, and expandable full telemetry for ECS, AI, WatchTower, DTD, Aqua, Workforce, and future programs
+- Automation Fabric: workflow snapshots, command gates, approvals, failure policies, cancellation semantics, health freshness checks, and completed-run warnings
+- Operations readiness view with database, control telemetry, agent, integration, automation, and identity checks
+
+## Unified DPN Identity additions
+
+- RS256 token signing with a locally generated RSA signing key
+- DPN Identity JWKS and OpenID-style discovery endpoints
+- Authorization Code + PKCE flow for first-party DPN applications
+- Rotating refresh tokens
+- Confidential client-credentials flow
+- Public-device authorization flow
+- Confidential-client token introspection and refresh-token revocation
+- DPN identity scope catalog
+- In-app Identity Provider / Token Authority dashboard
+- Device-code approval inside the DPN UI with no browser prompt/confirm dependency
+
+## Quick start
+
+Create a virtual environment, install `requirements.txt`, and start the API with `uvicorn app.main:app --host 127.0.0.1 --port 8844`. On Windows, `start_desktop_windows.bat` starts desktop mode and `run_windows.bat` starts server mode. The first boot creates a local `runtime_data` directory, generates cryptographic keys, and seeds the control catalog without pretending remote systems are online.
+
+Run the full verification suite with:
+
+```bash
+python -m pytest -q
+node --test tests/ui_behavior.test.cjs
+```
+
+The signed Integration SDK examples are in `sdk/`. Integration event senders can publish with the legacy event signature; inbox and acknowledgement calls use their own operation-separated signature and are bound to the destination identity.
+
+## Production note
+
+This is an engineering release. Before exposing Unified DPN Identity to the network, validate TLS, a stable HTTPS issuer hostname, Windows service packaging, signing-key protection/rotation, executable signing, PostgreSQL migration, and OIDC interoperability on the actual DPN Control Server.
+
+## Runtime data and secrets
+
+Runtime credentials, the SQLite database, and the RS256 signing key are generated under `runtime_data` on first start and should remain outside source control. Use `config/control_config.example.json` as the configuration reference. Rotate integration and agent credentials from the Identity / Integration panels before connecting another DPN system.
+
+## v0.13.0 highlights
+
+- Durable signed Integration Fabric inbox and acknowledgement delivery flow
+- Atomic agent command claims and idempotent terminal completion
+- Honest service/project lifecycle: unlinked registrations, heartbeat freshness, offline decay, and rollups
+- Workflow failure warnings retained in completed results and cancellation limited to unclaimed commands
+- Readiness checks surfaced in the operator console
+- New project/service creation APIs with validation and dependency cycle protection
+- Expanded agent Windows command error handling and UI failure reporting

@@ -1,0 +1,1 @@
+{"integration_id":"INT-WATCHTOWER","name":"DPN WatchTower","project_id":"DPN-PROJ-0003","kind":"OBSERVABILITY","version":"2.2.0","capabilities":["alerts","anomalies","correlation","events"],"topics":["integration.heartbeat","operations.alerts","observability.anomalies"]}

@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Runtime / secrets / deployment state
+runtime_data/*
+!runtime_data/README.txt
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+!config/*.example.env
+agent_config.json
+control_config.json
+
+# Builds and packaging
+build/
+dist/
+*.egg-info/
+*.exe
+*.msi
+*.zip
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and local exports
+*.log
+logs/
+exports/

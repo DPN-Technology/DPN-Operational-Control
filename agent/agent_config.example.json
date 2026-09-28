@@ -1,0 +1,15 @@
+{
+  "server": "http://127.0.0.1:8844",
+  "asset_id": "DPN-118",
+  "enrollment_token": "PASTE-ONE-TIME-TOKEN-HERE",
+  "interval_seconds": 10,
+  "service_discovery_enabled": true,
+  "discovery_interval_seconds": 60,
+  "event_log_enabled": true,
+  "event_interval_seconds": 60,
+  "event_lookback_minutes": 3,
+  "event_max_records": 40,
+  "allow_privileged_commands": false,
+  "allow_critical_commands": false,
+  "allow_legacy_unsigned_safe_commands": false
+}

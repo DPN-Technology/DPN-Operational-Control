@@ -1,0 +1,30 @@
+# Third-Party Dependency and License Record
+
+DPN Operational Control does not vendor its Python dependencies into this repository. They are installed from their upstream distributions. DPN-owned source code remains separate from those packages.
+
+## Direct runtime dependencies
+
+| Dependency | Requirement | License family | Purpose |
+| --- | --- | --- | --- |
+| FastAPI | `fastapi>=0.115` | MIT | HTTP API and WebSocket application framework |
+| Uvicorn | `uvicorn[standard]>=0.30` | BSD-3-Clause | ASGI server |
+| Pydantic | `pydantic>=2.8` | MIT | Request/configuration data validation |
+| psutil | `psutil>=6.0` | BSD-3-Clause | Host/process telemetry |
+| pywebview | `pywebview>=5.3` | BSD-3-Clause | Desktop-hosted web UI |
+| pywin32 | `pywin32>=306` on Windows | PSF / mixed notices in upstream tree | Windows service and platform integration |
+| PyJWT | `PyJWT>=2.9` | MIT | JWT encoding/validation |
+| cryptography | `cryptography>=43.0` | Apache-2.0 OR BSD-3-Clause | RSA signing and cryptographic primitives |
+
+## Development/test dependencies
+
+| Dependency | Requirement | License family | Purpose |
+| --- | --- | --- | --- |
+| pytest | `pytest>=8.0,<10` | MIT | Python test runner |
+| HTTPX | `httpx>=0.27,<1` | BSD-3-Clause | FastAPI/TestClient HTTP test support |
+
+## Release discipline
+
+- Review the exact installed dependency graph before a production release, because transitive dependencies may change when minimum-version ranges resolve to newer packages.
+- Preserve upstream copyright and license notices required by each dependency.
+- Do not copy third-party source into DPN-owned directories without adding the corresponding notice and provenance.
+- For reproducible production builds, create a reviewed lock/constraints file from the approved environment and retain the dependency audit with the release.

@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#050608" />
+  <title>DPN Operational Control // Control Server v0.11.0</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <section class="auth-gate" id="auth-gate">
+    <div class="auth-grid-plane"></div>
+    <div class="auth-lightning"></div>
+    <div class="auth-lightning secondary"></div>
+    <div class="auth-binary-rain" id="auth-binary-rain" aria-hidden="true"></div>
+    <svg class="auth-storm-layer" id="auth-storm-layer" viewBox="0 0 1400 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="auth-scan-beam"></div>
+    <div class="auth-marquee"><span>DPN TECHNOLOGY // OPERATIONAL CONTROL // SECURE NEXUS ACCESS // LEVEL 4 AUTHORITY //</span></div>
+    <div class="auth-shell">
+      <div class="auth-shell-grid">
+        <div class="auth-visual">
+          <div class="auth-visual-head"><small>DPN TECHNOLOGY // SECURE REACTOR</small><b>NEXUS ENTRY CHAMBER</b><p>Zero-trust control-plane ingress with DPN Identity, signed commands, automation governance, and integration-fabric oversight.</p></div>
+          <div class="auth-reactor">
+            <div class="auth-reactor-ring ring-a"></div>
+            <div class="auth-reactor-ring ring-b"></div>
+            <div class="auth-reactor-ring ring-c"></div>
+            <div class="auth-reactor-grid"></div>
+            <div class="auth-reactor-core-glow"></div>
+            <img src="/static/assets/dpn-logo.svg" alt="DPN Technology"/>
+            <div class="auth-reactor-text"><small>DPN OPERATIONAL CORE</small><b>NEXUS // ARMED</b><span>CONTROL SERVER ACCESS REACTOR</span></div>
+            <div class="auth-reactor-badge badge-a"><small>AUTH</small><b>L4</b></div>
+            <div class="auth-reactor-badge badge-b"><small>FABRIC</small><b>LIVE</b></div>
+          </div>
+          <div class="auth-side-grid">
+            <article><small>CONTROL STATUS</small><b>SECURE</b><span>Identity, MFA, and audit lock engaged.</span></article>
+            <article><small>TOPOLOGY STATE</small><b>REDLINE</b><span>Binary storm, lightning field, and DPN ingress mesh online.</span></article>
+            <article><small>AUTHORITY</small><b>LEVEL 4</b><span>Executive command path required for privileged access.</span></article>
+            <article><small>DPN THEMING</small><b>PRIMED</b><span>Red/black NEXUS visual reactor calibrated.</span></article>
+          </div>
+        </div>
+        <div class="auth-panel">
+          <div class="auth-brand"><img src="/static/assets/dpn-logo.svg" alt="DPN Technology"/><div><small>DPN TECHNOLOGY</small><h1>OPERATIONAL CONTROL</h1><p>ADVANCED CONTROL SERVER // v0.11.0</p></div></div>
+          <div class="auth-status"><span class="pulse-dot purple"></span><b id="auth-mode">IDENTITY INITIALIZING</b><small id="auth-instance">CONTROL SERVER</small></div>
+          <form class="auth-form" id="setup-form">
+            <div class="auth-form-head"><small>FIRST RUN SECURITY CEREMONY</small><h2>Establish Level 4 Executive Identity</h2><p>The first account is created only from the local Control Server. This becomes the primary DPN executive ingress credential.</p></div>
+            <label>DISPLAY NAME<input id="setup-display" value="DPN Executive" required></label>
+            <label>USERNAME<input id="setup-username" autocomplete="username" required></label>
+            <label>PASSWORD<input id="setup-password" type="password" minlength="12" autocomplete="new-password" required></label>
+            <button type="submit">INITIALIZE DPN IDENTITY <span>›</span></button>
+          </form>
+          <form class="auth-form" id="login-form">
+            <div class="auth-form-head"><small>SECURE OPERATOR CHANNEL</small><h2>Authenticate to NEXUS</h2><p>Credentials and MFA are validated by the local DPN Identity authority. Entry unlocks the DPN NEXUS, automation fabric, war room, and command authority.</p></div>
+            <label>USERNAME<input id="login-username" autocomplete="username" required></label>
+            <label>PASSWORD<input id="login-password" type="password" autocomplete="current-password" required></label>
+            <label id="mfa-field">MFA / RECOVERY CODE<input id="login-mfa" inputmode="numeric" autocomplete="one-time-code" placeholder="Only required when MFA is enabled"></label>
+            <button type="submit">AUTHENTICATE <span>›</span></button>
+          </form>
+          <form class="auth-form" id="password-form">
+            <div class="auth-form-head"><small>ACCOUNT SECURITY REQUIRED</small><h2>Change Temporary Password</h2><p>Set your own password before entering the Control Server. Your current session remains active for this step.</p></div>
+            <label>CURRENT PASSWORD<input id="password-current" type="password" autocomplete="current-password" required></label>
+            <label>NEW PASSWORD<input id="password-new" type="password" minlength="12" autocomplete="new-password" required></label>
+            <label>CONFIRM NEW PASSWORD<input id="password-confirm" type="password" minlength="12" autocomplete="new-password" required></label>
+            <button type="submit">CHANGE PASSWORD <span>›</span></button>
+            <button type="button" id="password-signout" class="secondary-auth">SIGN OUT</button>
+          </form>
+          <div class="auth-message" id="auth-message">Establishing secure control-plane state...</div>
+          <div class="auth-footer"><span>ZERO TRUST //</span><span>SIGNED COMMANDS //</span><span>WORKFLOW GOVERNANCE //</span><span>INTEGRATION FABRIC //</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <canvas id="data-field" aria-hidden="true"></canvas>
+  <div class="fx-grid" aria-hidden="true"></div>
+  <div class="fx-vignette" aria-hidden="true"></div>
+  <div class="critical-ribbon" id="critical-ribbon"><span></span><b>OPERATIONAL CONTROL // SECURE NEXUS</b><span></span></div>
+
+  <aside class="rail">
+    <div class="brand-lockup">
+      <div class="brand-orbit"><img src="/static/assets/dpn-logo.svg" alt="DPN Technology" /></div>
+      <div><strong>DPN</strong><span>OPERATIONAL CONTROL</span><em>CONTROL SERVER / 0.13.0</em></div>
+    </div>
+    <div class="rail-section">PRIMARY CONTROL</div>
+    <nav>
+      <button class="nav active" data-view="command"><span class="nav-glyph">⌬</span><b>Command Nexus</b><i>01</i></button>
+      <button class="nav" data-view="projects"><span class="nav-glyph">◫</span><b>Project Matrix</b><i>02</i></button>
+      <button class="nav" data-view="services"><span class="nav-glyph">⎔</span><b>Service Mesh</b><i>03</i></button>
+      <button class="nav" data-view="infrastructure"><span class="nav-glyph">▦</span><b>Infrastructure</b><i>04</i></button>
+      <button class="nav" data-view="alerts"><span class="nav-glyph">△</span><b>Threat Stream</b><strong class="count" id="alert-badge">0</strong></button>
+      <button class="nav" data-view="incidents"><span class="nav-glyph">◇</span><b>War Room</b><i>05</i></button>
+      <button class="nav" data-view="maintenance"><span class="nav-glyph">◈</span><b>Maintenance</b><i>06</i></button>
+      <button class="nav" data-view="rules"><span class="nav-glyph">⌁</span><b>Alert Engine</b><i>07</i></button>
+      <button class="nav" data-view="events"><span class="nav-glyph">≋</span><b>Event Stream</b><i>08</i></button>
+      <button class="nav" data-view="notifications"><span class="nav-glyph">◉</span><b>Notifications</b><i>09</i></button>
+      <button class="nav" data-view="automation"><span class="nav-glyph">⟁</span><b>Automation Fabric</b><strong class="count" id="workflow-badge">0</strong></button>
+      <button class="nav" data-view="integrations"><span class="nav-glyph">⤨</span><b>Integration Fabric</b><i>11</i></button>
+      <button class="nav" data-view="identity"><span class="nav-glyph">⌾</span><b>Unified DPN Identity</b><i>12</i></button>
+      <button class="nav" data-view="administration"><span class="nav-glyph">⚙</span><b>Administration</b><i>13</i></button>
+      <button class="nav" data-view="authorization"><span class="nav-glyph">⟠</span><b>Command Authority</b><i>14</i></button>
+      <button class="nav" data-view="security"><span class="nav-glyph">◎</span><b>Zero Trust</b><i>15</i></button>
+    </nav>
+
+    <div class="rail-spacer"></div>
+    <div class="identity-card">
+      <div class="identity-top"><span class="pulse-dot purple"></span><small>EXECUTIVE CHANNEL</small></div>
+      <b id="rail-clearance">AUTHENTICATING</b>
+      <div class="identity-lines"><span id="rail-identity">SECURE SESSION</span><span id="rail-mfa">MFA STATUS UNKNOWN</span></div>
+      <div class="identity-code" id="rail-session">DPN://IDENTITY</div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div class="title-stack">
+        <div class="eyebrow"><span></span> DEVELOP // PIONEER // NAVIGATE <span></span></div>
+        <h1 id="view-title">GLOBAL COMMAND NEXUS</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="session-pill"><span class="pulse-dot purple"></span><div><small>OPERATOR</small><b id="session-identity">UNAUTHENTICATED</b></div><button id="logout-button" title="Sign out">×</button></div>
+        <div class="desktop-pill" id="desktop-pill"><span class="win-mark">▣</span><div><small>RUNTIME</small><b id="runtime-label">CONTROL SERVER</b></div></div>
+        <div class="sync-pill"><span class="pulse-dot"></span><div><small>CONTROL PLANE</small><b id="refresh-label">SYNCING</b></div></div>
+        <div class="top-stat"><small>THREAT POSTURE</small><b id="threat-posture">ELEVATED</b></div>
+        <div class="clock-box"><small>LOCAL TIME</small><time id="clock">--:--:--</time></div>
+      </div>
+    </header>
+
+    <section class="view active" id="command">
+      <div class="nexus-layout">
+        <section class="panel nexus-panel">
+          <div class="panel-title"><div><small>LIVE ECOSYSTEM</small><b>DPN NEXUS TOPOLOGY</b></div><span class="live-tag">LIVE // <i id="pulse-count">0000</i></span></div>
+          <div class="nexus-stage" id="nexus-stage">
+            <div class="hud-corners"><i></i><i></i><i></i><i></i></div>
+            <div class="sweep"></div>
+            <div class="binary-rain" id="binary-rain" aria-hidden="true"></div>
+            <svg class="storm-layer" id="storm-layer" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="axis axis-x"></div><div class="axis axis-y"></div>
+            <div class="radar-overlay" aria-hidden="true"><span class="radar-scan"></span><i class="radar-tick radar-tick-n">N 00</i><i class="radar-tick radar-tick-e">E 90</i><i class="radar-tick radar-tick-s">S 180</i><i class="radar-tick radar-tick-w">W 270</i></div>
+            <div class="focus-backdrop" id="focus-backdrop" aria-hidden="true"></div>
+            <button class="focus-back" id="focus-back" type="button">‹ RETURN TO GLOBAL NEXUS</button>
+            <div class="focus-title" id="focus-title"><small>SYSTEM FOCUS</small><b id="focus-name">SYSTEM</b><span id="focus-meta">PROJECT TELEMETRY</span></div>
+            <div class="topology-modebar" id="topology-modebar">
+              <span>VISUAL LAYER</span>
+              <button class="active" data-topology-mode="health">HEALTH</button>
+              <button data-topology-mode="dependencies">DEPENDENCIES</button>
+              <button data-topology-mode="traffic">TRAFFIC</button>
+              <button data-topology-mode="automation">AUTOMATION</button>
+              <button id="topology-maximize">MAXIMIZE</button>
+            </div>
+            <div class="focus-service-layer" id="focus-service-layer" aria-live="polite"></div>
+            <aside class="topology-entity-dock" id="topology-entity-dock">
+              <div class="entity-dock-kicker">NEXUS ENTITY</div>
+              <h3 id="entity-dock-title">SELECT A NODE</h3>
+              <div class="entity-dock-meta" id="entity-dock-meta">Select a service or host inside the topology to expose operational controls.</div>
+              <div class="entity-dock-metrics" id="entity-dock-metrics"></div>
+              <div class="entity-dock-actions" id="entity-dock-actions"></div>
+            </aside>
+            <div class="automation-flux" id="automation-flux" aria-hidden="true"><i></i><i></i><i></i><span>WORKFLOW FABRIC</span></div>
+            <div class="nexus-core" id="nexus-core">
+              <div class="core-glow"></div>
+              <div class="core-shield"></div>
+              <img src="/static/assets/dpn-logo.svg" alt="DPN Technology logo" />
+              <div class="core-crown"><span>DPN</span><b>OPERATIONS NEXUS</b><i>PRIMARY CONTROL CORE</i></div>
+              <div class="core-readout"><small>CORE HEALTH</small><b>OPERATIONAL</b><span id="core-health">--%</span></div>
+              <div class="core-channel channel-a"><small>CHANNEL</small><b>01</b></div>
+              <div class="core-channel channel-b"><small>AUTH</small><b>L4</b></div>
+            </div>
+            <button class="sys-node node-ecs" data-label="ECS"><span></span><b>ECS</b><small>INFRASTRUCTURE</small><em class="node-health">LINKING</em></button>
+            <button class="sys-node node-watch" data-label="WATCHTOWER"><span></span><b>WATCHTOWER</b><small>OBSERVABILITY</small><em class="node-health">LINKING</em></button>
+            <button class="sys-node node-dtd" data-label="DTD"><span></span><b>DTD</b><small>DEVELOPMENT</small><em class="node-health">LINKING</em></button>
+            <button class="sys-node node-aqua" data-label="AQUA"><span></span><b>AQUA LABS</b><small>OPERATIONS</small><em class="node-health">LINKING</em></button>
+            <button class="sys-node node-work" data-label="WORKFORCE"><span></span><b>WORKFORCE</b><small>PEOPLE OPS</small><em class="node-health">LINKING</em></button>
+            <button class="sys-node node-ai" data-label="AI"><span></span><b>DPN AI</b><small>INTELLIGENCE</small><em class="node-health">LINKING</em></button>
+            <svg class="link-layer" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <filter id="wireGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                <filter id="packetGlow"><feGaussianBlur stdDeviation="5" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <path id="route-ecs" class="route" d="M500 280 C350 190 250 125 170 112"/>
+              <path id="route-watch" class="route" d="M500 280 C650 180 760 126 840 112"/>
+              <path id="route-dtd" class="route" d="M500 280 C350 365 270 455 180 452"/>
+              <path id="route-aqua" class="route" d="M500 280 C650 365 740 455 835 450"/>
+              <path id="route-work" class="route" d="M500 280 C760 280 835 282 915 280"/>
+              <path id="route-ai" class="route route-ai" d="M500 280 C430 450 475 500 500 532"/>
+              <circle class="data-packet p1" r="4"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#route-ecs"/></animateMotion></circle>
+              <circle class="data-packet p2" r="4"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#route-watch"/></animateMotion></circle>
+              <circle class="data-packet p3" r="4"><animateMotion dur="3.6s" repeatCount="indefinite"><mpath href="#route-dtd"/></animateMotion></circle>
+              <circle class="data-packet p4" r="4"><animateMotion dur="3.0s" repeatCount="indefinite"><mpath href="#route-aqua"/></animateMotion></circle>
+              <circle class="data-packet p5" r="4"><animateMotion dur="2.5s" repeatCount="indefinite"><mpath href="#route-work"/></animateMotion></circle>
+              <circle class="data-packet p6" r="5"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#route-ai"/></animateMotion></circle>
+            </svg>
+            <div class="topology-hud hud-left"><small>NEXUS FABRIC</small><b id="nexus-route-count">06 FABRIC ROUTES</b><span id="nexus-bus-status">SIGNED EVENT BUS // STANDBY</span></div>
+            <div class="topology-hud hud-right"><small>CORE MODE</small><b>AUTONOMOUS MONITOR</b><span>EXECUTIVE CONTROL READY</span></div>
+            <div class="stage-legend"><span><i class="ok"></i>ONLINE</span><span><i class="warn"></i>DEGRADED</span><span><i class="bad"></i>CRITICAL</span></div>
+          </div>
+          <div class="focus-console" id="focus-console">
+            <div><small>SELECTED SYSTEM</small><b id="focus-console-name">GLOBAL NEXUS</b></div>
+            <div><small>PROJECT STATUS</small><b id="focus-console-status">MULTI-SYSTEM</b></div>
+            <div><small>SERVICES</small><b id="focus-console-services">--</b></div>
+            <div><small>HOSTS</small><b id="focus-console-hosts">--</b></div>
+            <div><small>OPEN ALERTS</small><b id="focus-console-alerts">--</b></div>
+            <div><small>INCIDENTS</small><b id="focus-console-incidents">--</b></div>
+            <div><small>INTEGRATION</small><b id="focus-console-integration">--</b></div>
+            <button id="focus-open-project">OPEN PROJECT MATRIX ›</button>
+          </div>
+          <section class="program-health-panel" aria-label="Linked program health">
+            <div class="program-health-head">
+              <div><small>LINKED PROGRAM FABRIC</small><b>LIVE PROGRAM HEALTH</b><span id="program-health-summary">Awaiting signed heartbeat telemetry</span></div>
+              <div class="program-health-actions"><button id="refresh-program-health">REFRESH</button><button id="link-program">+ LINK PROGRAM</button></div>
+            </div>
+            <div class="program-health-grid" id="program-health-grid"><div class="program-health-empty">No linked program heartbeats yet. Link a program or send its signed HEARTBEAT event.</div></div>
+          </section>
+          <section class="topology-command-deck" id="topology-command-deck">
+            <div class="topology-deck-head">
+              <div><small>NEXUS COMMAND SURFACE</small><b id="topology-deck-title">SELECT A DPN SYSTEM</b><span id="topology-breadcrumb">GLOBAL NEXUS</span></div>
+              <div class="topology-deck-search"><input id="topology-search" placeholder="Filter services, hosts, alerts, events..." autocomplete="off"></div>
+            </div>
+            <div class="topology-quick-actions" id="topology-quick-actions">
+              <button data-topology-action="health">RUN HEALTH SWEEP</button>
+              <button data-topology-action="diagnostics">COLLECT DIAGNOSTICS</button>
+              <button data-topology-action="blast">CALCULATE BLAST RADIUS</button>
+              <button data-topology-action="maintenance">30M MAINTENANCE</button>
+              <button data-topology-action="validate">POST-CHANGE VALIDATION</button>
+              <button data-topology-action="recovery">CONTROLLED RECOVERY</button>
+              <button data-topology-action="warroom">ENTER WAR ROOM</button>
+            </div>
+            <div class="topology-tabs" id="topology-tabs">
+              <button class="active" data-topology-tab="overview">OVERVIEW</button>
+              <button data-topology-tab="services">SERVICES</button>
+              <button data-topology-tab="hosts">HOSTS</button>
+              <button data-topology-tab="alerts">ALERTS</button>
+              <button data-topology-tab="dependencies">DEPENDENCIES</button>
+              <button data-topology-tab="automation">AUTOMATION</button>
+              <button data-topology-tab="events">EVENTS</button>
+              <button data-topology-tab="commands">COMMANDS</button>
+            </div>
+            <div class="topology-tab-body" id="topology-tab-body"><div class="topology-empty">Select a system node in the NEXUS above.</div></div>
+          </section>
+        </section>
+
+        <aside class="right-stack">
+          <section class="panel telemetry-panel">
+            <div class="panel-title"><div><small>OPERATIONAL</small><b>TELEMETRY MATRIX</b></div><span class="mono" id="data-time">--:--:--</span></div>
+            <div class="metric-grid">
+              <article><div class="ring-meter"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15"/><circle id="ring-health" class="meter-value" cx="21" cy="21" r="15"/></svg><strong id="health-num">0%</strong></div><small>GLOBAL HEALTH</small></article>
+              <article><strong id="m-online">0</strong><small>SYSTEMS ONLINE</small><span>CONNECTED</span></article>
+              <article><strong id="m-alerts">0</strong><small>OPEN ALERTS</small><span>ACTIVE SIGNALS</span></article>
+              <article><strong id="m-incidents">0</strong><small>INCIDENTS</small><span>WAR ROOM</span></article>
+            </div>
+            <div class="signal-block"><div><span>NETWORK COHERENCE</span><b id="coherence">--%</b></div><div class="signal-bars" id="signal-bars"></div></div>
+          </section>
+
+          <section class="panel critical-panel">
+            <div class="critical-head"><span class="hazard">!</span><div><small>PRIORITY INTERRUPT</small><b>CRITICAL SIGNAL CHANNEL</b></div><span class="scan-id">RX-01</span></div>
+            <div id="priority-alert" class="priority-alert"><small>SCANNING</small><b>Awaiting operational data...</b><p>Control plane is synchronizing.</p></div>
+          </section>
+        </aside>
+      </div>
+
+      <div class="command-strip">
+        <div><small>REGISTERED</small><b id="m-systems">0</b><span>SYSTEMS</span></div>
+        <div><small>SERVICE MESH</small><b id="m-services">0</b><span>ACTIVE NODES</span></div>
+        <div><small>LATENCY</small><b id="avg-latency">0</b><span>AVG / MS</span></div>
+        <div><small>EVENT BUS</small><b id="event-count">0</b><span>RECENT EVENTS</span></div>
+        <div><small>MAINTENANCE</small><b id="maintenance-count">0</b><span>ACTIVE WINDOWS</span></div>
+        <div><small>AUTOMATION</small><b id="workflow-active-count">0</b><span>ACTIVE RUNS</span></div>
+        <div class="strip-action"><button id="scan-now">RUN NEXUS SCAN <span>›</span></button></div>
+      </div>
+
+      <section class="panel telemetry-rack">
+        <div class="panel-title"><div><small>CONTROL SERVER // LIVE HOST</small><b>REAL-TIME RESOURCE BUS</b></div><span class="live-tag" id="agent-status">EMBEDDED AGENT</span></div>
+        <div class="telemetry-rack-grid">
+          <div class="resource-gauge"><small>CPU</small><b id="cs-cpu">--%</b><div><i id="cs-cpu-bar"></i></div></div>
+          <div class="resource-gauge"><small>MEMORY</small><b id="cs-memory">--%</b><div><i id="cs-memory-bar"></i></div></div>
+          <div class="resource-gauge"><small>DISK</small><b id="cs-disk">--%</b><div><i id="cs-disk-bar"></i></div></div>
+          <div class="resource-gauge"><small>NETWORK RX</small><b id="cs-rx">--</b><span>/ SEC</span></div>
+          <div class="resource-gauge"><small>NETWORK TX</small><b id="cs-tx">--</b><span>/ SEC</span></div>
+          <div class="resource-gauge"><small>UPTIME</small><b id="cs-uptime">--</b><span>CONTROL SERVER</span></div>
+          <div class="telemetry-chart"><canvas id="control-chart" width="800" height="132"></canvas><span>CPU / MEMORY TELEMETRY // LAST 90 SAMPLES</span></div>
+        </div>
+      </section>
+
+      <div class="tri-grid">
+        <section class="panel data-panel"><div class="panel-title"><div><small>REGISTERED ASSETS</small><b>SYSTEM STATUS</b></div><span class="live-tag">AUTO REFRESH</span></div><div id="systems-list" class="system-list"></div></section>
+        <section class="panel data-panel"><div class="panel-title"><div><small>PRIORITY ROUTING</small><b>THREAT STREAM</b></div><span class="live-tag red">ATTENTION</span></div><div id="alerts-list" class="alerts-list"></div></section>
+        <section class="panel data-panel"><div class="panel-title"><div><small>IMMUTABLE FEED</small><b>OPERATIONS TIMELINE</b></div><span class="live-tag">AUDITED</span></div><div id="events-list" class="events-list"></div></section>
+      </div>
+    </section>
+
+    <section class="view" id="projects"><div class="section-intro"><small>PROJECT CONTROL PLANE</small><h2>Project Matrix</h2><p>Register initiatives and link services to build a truthful operational view.</p><button class="primary-create" id="create-project-button">+ CREATE PROJECT</button></div><div class="view-grid" id="project-grid"></div></section>
+    <section class="view" id="services"><div class="section-intro"><small>SERVICE FABRIC</small><h2>Service Mesh</h2><p>Registered services await agent telemetry until a host connects.</p><button class="primary-create" id="create-service-button">+ REGISTER SERVICE</button></div><div class="view-grid" id="service-grid"></div></section>
+    <section class="view" id="infrastructure">
+      <div class="section-intro"><small>LIVE INFRASTRUCTURE FABRIC</small><h2>Control Server & Asset Matrix</h2><p>Real host telemetry from the embedded Control Server monitor and enrolled DPN Operational Agents.</p></div>
+      <div class="infra-summary" id="infra-summary"></div>
+      <div class="asset-grid" id="asset-grid"></div>
+    </section>
+    <section class="view" id="rules">
+      <div class="section-intro"><small>POLICY-DRIVEN OBSERVABILITY</small><h2>Alert Engine</h2><p>Live threshold rules evaluate telemetry as it reaches Operational Control. Toggle rules or tune thresholds without editing code.</p></div>
+      <div class="rule-grid" id="rule-grid"></div>
+    </section>
+    <section class="view" id="alerts"><div class="section-intro"><small>PRIORITY SIGNALS</small><h2>Threat Stream</h2><p>Operational alerts routed by severity with acknowledgement controls.</p></div><div class="wide-list" id="all-alerts"></div></section>
+    <section class="view" id="incidents"><div class="section-intro"><small>INCIDENT COMMAND</small><h2>War Room</h2><p>Active incident command, affected systems and executive response context.</p></div><div class="wide-list" id="incident-list"></div></section>
+    <section class="view" id="maintenance">
+      <div class="section-intro"><small>CONTROLLED CHANGE WINDOWS</small><h2>Maintenance Control</h2><p>Suppress expected alerts, document change windows, and keep operations aware of planned work.</p></div>
+      <section class="panel ops-form-panel"><div class="panel-title"><div><small>NEW WINDOW</small><b>SCHEDULE MAINTENANCE</b></div><span class="live-tag purple">CHANGE CONTROL</span></div><div class="ops-form"><label>TARGET ASSET<select id="maint-target"></select></label><label>DURATION<select id="maint-duration"><option value="30">30 MIN</option><option value="60" selected>1 HOUR</option><option value="120">2 HOURS</option><option value="240">4 HOURS</option></select></label><label class="wide">TITLE<input id="maint-title" value="Planned Maintenance" maxlength="120"></label><label class="wide">REASON<input id="maint-reason" placeholder="Describe the work being performed"></label><button id="maint-create">ARM MAINTENANCE WINDOW</button></div></section>
+      <div class="wide-list" id="maintenance-list"></div>
+    </section>
+    <section class="view" id="events">
+      <div class="section-intro"><small>UNIFIED OPERATIONAL TELEMETRY</small><h2>Event Stream</h2><p>One live stream for Windows events, Control Server activity, incidents, security, Integration Fabric traffic, and Automation Fabric execution.</p></div>
+      <div class="event-stream-summary"><div><small>TOTAL BUFFER</small><b id="event-stream-count">0</b></div><div><small>WINDOWS</small><b id="event-windows-count">0</b></div><div><small>SECURITY</small><b id="event-security-count">0</b></div><div><small>INTEGRATION</small><b id="event-integration-count">0</b></div><div><small>AUTOMATION</small><b id="event-automation-count">0</b></div></div>
+      <section class="panel event-filter-panel"><div class="event-filters"><input id="event-filter-search" placeholder="Search source, event, message, asset..."><select id="event-filter-source"><option value="">ALL SOURCES</option><option>OPERATIONS</option><option>WINDOWS</option><option>SECURITY</option><option>INTEGRATION</option><option>AUTOMATION</option><option>INCIDENT</option></select><select id="event-filter-severity"><option value="">ALL SEVERITY</option><option>INFO</option><option>WARNING</option><option>HIGH</option><option>CRITICAL</option></select><button id="event-refresh">REFRESH STREAM</button></div></section>
+      <section class="panel unified-event-panel"><div class="panel-title"><div><small>MULTI-SOURCE EVENT BUS</small><b>UNIFIED EVENT TIMELINE</b></div><span class="live-tag">LIVE</span></div><div class="event-console unified" id="event-console"></div></section>
+    </section>
+    <section class="view" id="notifications">
+      <div class="section-intro"><small>ESCALATION FABRIC</small><h2>Notification Routing</h2><p>Route operational alerts to desktop channels now, with webhook, email, SMS, and push providers prepared for secure configuration.</p></div>
+      <div class="route-grid" id="route-grid"></div>
+      <section class="panel notification-log-panel"><div class="panel-title"><div><small>DELIVERY AUDIT</small><b>NOTIFICATION TRANSMISSIONS</b></div><span class="live-tag">AUDITED</span></div><div id="notification-log" class="notification-log"></div></section>
+    </section>
+
+
+    <section class="view" id="automation">
+      <div class="section-intro"><small>DPN ORCHESTRATION ENGINE</small><h2>Automation & Workflow Fabric</h2><p>Operational workflows correlate alerts, dependency impact, commands, approvals, verification, and audit into controlled response pipelines. Automation never bypasses DPN command authorization.</p></div>
+      <div class="automation-summary" id="automation-summary"></div>
+      <div class="automation-layout">
+        <section class="panel workflow-map-panel"><div class="panel-title"><div><small>ORCHESTRATION REACTOR</small><b>LIVE EXECUTION FABRIC</b></div><span class="live-tag" id="automation-live-state">STANDBY</span></div><div class="workflow-reactor" id="workflow-reactor"><div class="workflow-core"><b>DPN</b><span>AUTOMATION</span></div><div class="workflow-beam b1"></div><div class="workflow-beam b2"></div><div class="workflow-beam b3"></div><div class="workflow-beam b4"></div></div></section>
+        <section class="panel workflow-stream-panel"><div class="panel-title"><div><small>AUDITED ORCHESTRATION</small><b>WORKFLOW EVENT STREAM</b></div><span class="live-tag red">REAL TIME</span></div><div id="workflow-event-stream" class="workflow-event-stream"></div></section>
+      </div>
+      <div class="workflow-grid" id="workflow-grid"></div>
+      <section class="panel workflow-runs-panel"><div class="panel-title"><div><small>EXECUTION CONTROL</small><b>ACTIVE & RECENT RUNS</b></div><span class="live-tag purple">APPROVAL GATED</span></div><div id="workflow-run-list" class="workflow-run-list"></div></section>
+    </section>
+    <section class="view" id="integrations">
+      <div class="section-intro"><small>DPN CROSS-SYSTEM CONTROL BUS</small><h2>Integration Fabric</h2><p>Signed, replay-protected application identities connect DPN products to a common event bus. Health, event traffic, route latency, and integration credentials are controlled here.</p></div>
+      <div class="integration-summary" id="integration-summary"></div>
+      <div class="integration-layout">
+        <section class="panel integration-map-panel"><div class="panel-title"><div><small>APPLICATION MESH</small><b>LIVE DPN FABRIC</b></div><span class="live-tag" id="fabric-live-state">STANDBY</span></div><div class="fabric-map" id="fabric-map"></div></section>
+        <section class="panel integration-event-panel"><div class="panel-title"><div><small>SIGNED EVENT TRANSPORT</small><b>FABRIC EVENT STREAM</b></div><span class="live-tag red">HMAC + NONCE</span></div><div class="fabric-events" id="fabric-events"></div></section>
+      </div>
+      <div class="integration-grid" id="integration-grid"></div>
+      <section class="panel bus-route-panel"><div class="panel-title"><div><small>ROUTING MATRIX</small><b>INTER-SYSTEM DATA LANES</b></div><span class="live-tag purple">AUDITED</span></div><div id="bus-route-list" class="bus-route-list"></div></section>
+    </section>
+    <section class="view" id="identity">
+      <div class="section-intro"><small>UNIFIED DPN IDENTITY SYSTEM</small><h2>Unified DPN Identity</h2><p>Central identity authority for DPN operators, groups, roles, applications, machine identities, sessions, MFA, and future DPN-wide single sign-on.</p></div>
+      <div class="identity-summary identity-summary-wide"><div><small>IDENTITY PHASE</small><b>UNIFIED</b></div><div><small>CLEARANCE</small><b id="identity-current-clearance">--</b></div><div><small>USERS</small><b id="identity-principal-count">0</b></div><div><small>GROUPS</small><b id="identity-group-count">0</b></div><div><small>APPLICATIONS</small><b id="identity-client-count">0</b></div><div><small>AGENTS</small><b id="identity-agent-count">0</b></div></div>
+      <section class="panel identity-authority-panel"><div class="panel-title"><div><small>DPN-WIDE SSO AUTHORITY</small><b>IDENTITY PROVIDER / TOKEN AUTHORITY</b></div><span class="live-tag purple">RS256 // OIDC CORE</span></div><div class="identity-authority-grid"><div class="authority-reactor"><div class="authority-rings"><i></i><i></i><i></i><img src="/static/assets/dpn-logo.svg" alt="DPN Identity"/></div><div><small>UNIFIED DPN IDENTITY</small><h3>SIGN ONCE. ENTER THE DPN ECOSYSTEM.</h3><p>Central signing authority for DPN operators, applications, devices, scopes, claims, refresh tokens, and future passkeys.</p></div></div><div class="authority-stats"><div><small>ISSUER</small><b id="idp-issuer">--</b></div><div><small>SIGNING</small><b id="idp-signing">RS256</b></div><div><small>SCOPES</small><b id="idp-scope-count">0</b></div><div><small>REFRESH TOKENS</small><b id="idp-refresh-count">0</b></div><div><small>DEVICE AUTH</small><b id="idp-device-count">0</b></div><div><small>PASSKEYS</small><b id="idp-passkey-state">GROUNDWORK</b></div></div><div class="authority-actions"><button id="idp-refresh">REFRESH AUTHORITY</button><button id="idp-device-approve">APPROVE DEVICE CODE</button><button id="idp-discovery">VIEW OIDC DISCOVERY</button><button id="idp-jwks">VIEW JWKS</button></div></div><div class="identity-scope-grid" id="identity-scope-grid"></div></section>
+      <section class="panel my-identity-panel"><div class="panel-title"><div><small>PERSONAL DPN IDENTITY</small><b>MY IDENTITY & SECURITY</b></div><span class="live-tag purple" id="my-identity-clearance">LEVEL --</span></div><div class="my-identity-body"><div class="my-identity-avatar"><img src="/static/assets/dpn-logo.svg" alt="DPN"/><span class="pulse-dot purple"></span></div><div class="my-identity-details" id="my-identity-details"><h3>Loading operator identity...</h3></div><div class="my-identity-actions"><button id="my-profile-edit">EDIT MY PROFILE</button><button id="my-password-change">CHANGE PASSWORD</button><button id="my-mfa-manage">MANAGE MFA</button></div></div><div class="my-identity-notice" id="my-identity-notice">Self-service profile and password changes do not require Level 4 administration. Executive changes to roles, other users, and security policy still require the configured MFA administrative gate.</div></section>
+      <div class="identity-directory-grid">
+        <section class="panel identity-directory-panel"><div class="panel-title"><div><small>HUMAN IDENTITIES</small><b>USER DIRECTORY</b></div><span class="live-tag purple">EDITABLE</span></div><div id="principal-list" class="principal-list"></div></section>
+        <section class="panel identity-directory-panel"><div class="panel-title"><div><small>AUTHORIZATION POLICY</small><b>ROLES & CLEARANCE</b></div><span class="live-tag">RBAC</span></div><div id="role-list" class="role-list"></div></section>
+      </div>
+      <div class="identity-directory-grid">
+        <section class="panel"><div class="panel-title"><div><small>ORGANIZATIONAL ACCESS</small><b>IDENTITY GROUPS</b></div><button class="mini-action" id="create-group-button">+ GROUP</button></div><div id="identity-group-list" class="identity-group-list"></div></section>
+        <section class="panel"><div class="panel-title"><div><small>DPN-WIDE AUTHORITY</small><b>APPLICATION / SSO CLIENTS</b></div><button class="mini-action" id="create-client-button">+ APPLICATION</button></div><div id="identity-client-list" class="identity-client-list"></div></section>
+      </div>
+      <div class="identity-grid identity-tools">
+        <section class="panel identity-action-panel"><div class="panel-title"><div><small>MULTI FACTOR AUTHENTICATION</small><b>OPERATOR SECURITY</b></div></div><div class="identity-action-body"><p id="mfa-state">Loading MFA state...</p><button id="mfa-setup">ENABLE TOTP MFA</button><div id="mfa-enrollment" class="mfa-enrollment"></div></div></section>
+        <section class="panel identity-action-panel"><div class="panel-title"><div><small>ZERO TRUST AGENT FABRIC</small><b>ENROLLMENT TOKEN</b></div></div><div class="identity-action-body"><label>ASSET ID<input id="enroll-asset" placeholder="DPN-118"></label><button id="create-enrollment-token">CREATE 30 MIN TOKEN</button><pre id="enrollment-result">No token issued.</pre></div></section>
+      </div>
+      <div class="identity-grid identity-tools">
+        <section class="panel identity-action-panel"><div class="panel-title"><div><small>LEVEL 4 ADMINISTRATION</small><b>CREATE OPERATOR</b></div></div><form class="identity-action-body" id="create-principal-form"><label>DISPLAY NAME<input id="new-display" required></label><label>USERNAME<input id="new-username" required></label><label>TEMPORARY PASSWORD<input id="new-password" type="password" minlength="12" required></label><label>ROLE<select id="new-role"><option value="ROLE-OBSERVER">Level 1 - Observer</option><option value="ROLE-ANALYST">Level 2 - Analyst</option><option value="ROLE-OPS">Level 3 - Operations Admin</option><option value="ROLE-EXEC">Level 4 - Executive</option></select></label><button type="submit">CREATE DPN OPERATOR</button></form></section>
+        <section class="panel identity-action-panel"><div class="panel-title"><div><small>ENROLLED MACHINE IDENTITIES</small><b>AGENT FABRIC</b></div><span class="live-tag">ZERO TRUST</span></div><div id="agent-identity-list" class="agent-identity-list"></div></section>
+      </div>
+      <section class="panel identity-sessions-panel"><div class="panel-title"><div><small>ACTIVE AUTHENTICATION CHANNELS</small><b>SESSION CONTROL</b></div><span class="live-tag red">REVOCABLE</span></div><div id="identity-session-list" class="identity-session-list"></div></section>
+      <section class="panel security-audit-panel"><div class="panel-title"><div><small>IMMUTABLE SECURITY TELEMETRY</small><b>SECURITY AUDIT</b></div><span class="live-tag">LIVE</span></div><div id="security-audit-list" class="security-audit-list"></div></section>
+    </section>
+
+    <section class="view" id="administration">
+      <div class="section-intro"><small>DPN CONTROL SERVER CONFIGURATION</small><h2>Administration</h2><p>Edit the operational objects that drive NEXUS instead of changing code or database records manually.</p></div>
+      <div class="admin-summary"><div><small>PROJECTS</small><b id="admin-project-count">0</b></div><div><small>SERVICES</small><b id="admin-service-count">0</b></div><div><small>ROUTES</small><b id="admin-route-count">0</b></div><div><small>RULES</small><b id="admin-rule-count">0</b></div></div>
+      <section class="panel readiness-panel"><div class="panel-title"><div><small>CONTROL SERVER / 0.13.0</small><b>OPERATIONS READINESS</b></div><div class="readiness-actions"><button id="readiness-refresh">REFRESH CHECKS</button><button id="readiness-export" disabled>EXPORT JSON</button></div></div><p id="readiness-description" class="readiness-description">Checks have not loaded yet.</p><div id="readiness-summary" class="readiness-summary"></div><div id="readiness-checks" class="readiness-checks"></div></section>
+      <div class="admin-grid"><section class="panel"><div class="panel-title"><div><small>PROJECT REGISTRY</small><b>PROJECTS</b></div><button class="mini-action" id="admin-create-project">+ PROJECT</button></div><div id="admin-project-list" class="admin-object-list"></div></section><section class="panel"><div class="panel-title"><div><small>SERVICE REGISTRY</small><b>SERVICES</b></div><button class="mini-action" id="admin-create-service">+ SERVICE</button></div><div id="admin-service-list" class="admin-object-list"></div></section></div>
+      <div class="admin-grid"><section class="panel"><div class="panel-title"><div><small>NOTIFICATION FABRIC</small><b>ROUTES</b></div></div><div id="admin-route-list" class="admin-object-list"></div></section><section class="panel"><div class="panel-title"><div><small>ALERT ENGINE</small><b>RULES</b></div></div><div id="admin-rule-list" class="admin-object-list"></div></section></div>
+    </section>
+
+    <section class="view" id="authorization">
+      <div class="section-intro"><small>COMMAND AUTHORIZATION FABRIC</small><h2>Command Authority</h2><p>Privileged operations require DPN clearance, independent approvals, expiry, and a cryptographic command signature before an enrolled agent can receive them.</p></div>
+      <div class="authorization-summary"><div><small>PENDING APPROVAL</small><b id="authz-pending">0</b></div><div><small>APPROVED / BLOCKED</small><b id="authz-blocked">0</b></div><div><small>PRIVILEGED EXECUTION</small><b id="authz-execution">LOCKED</b></div><div><small>SIGNING</small><b>HMAC-SHA256</b></div></div>
+      <div class="wide-list" id="command-approval-list"></div>
+    </section>
+    <section class="view" id="security">
+      <div class="section-intro"><small>DPN ZERO TRUST CONTROL PLANE</small><h2>Zero Trust</h2><p>Live security posture, identity adoption, session policy, agent trust, command controls, and editable executive security policy.</p></div>
+      <div class="zero-trust-summary"><div><small>POSTURE SCORE</small><b id="zt-score">--</b><span>/100</span></div><div><small>MFA ADOPTION</small><b id="zt-mfa">--%</b></div><div><small>STALE AGENTS</small><b id="zt-stale-agents">0</b></div><div><small>RECENT DENIALS</small><b id="zt-failures">0</b></div></div>
+      <div class="zero-trust-grid">
+        <section class="panel security-hero"><div class="security-core"><div class="security-ring"><b id="zt-ring-score">--</b><small>/100</small></div><h3>ZERO TRUST POSTURE</h3><p id="zt-posture-text">Calculating DPN trust posture...</p></div></section>
+        <section class="panel controls-panel"><div class="panel-title"><div><small>EXECUTIVE SECURITY CONTROLS</small><b>TRUST GATES</b></div><span class="live-tag purple">LIVE</span></div><div id="zt-control-list" class="zt-control-list"></div></section>
+      </div>
+      <div class="zero-trust-grid">
+        <section class="panel zt-policy-panel"><div class="panel-title"><div><small>LEVEL 4 POLICY</small><b>EDIT SECURITY POLICY</b></div><span class="live-tag red">HIGH IMPACT</span></div><div id="zt-policy-list" class="zt-policy-list"></div></section>
+        <section class="panel"><div class="panel-title"><div><small>IDENTITY & MACHINE TRUST</small><b>TRUST MATRIX</b></div><span class="live-tag">ASSESSED</span></div><div id="zt-trust-matrix" class="zt-trust-matrix"></div></section>
+      </div>
+    </section>
+  </main>
+
+  <aside class="entity-inspector" id="entity-inspector">
+    <button class="inspector-close" id="inspector-close">×</button>
+    <div class="inspector-kicker">DPN // LIVE ASSET INSPECTOR</div>
+    <h2 id="inspector-title">ASSET</h2>
+    <div class="inspector-status" id="inspector-status"></div>
+    <div class="inspector-metrics" id="inspector-metrics"></div>
+    <div class="inspector-section"><small>ASSOCIATED SERVICES</small><div id="inspector-services"></div></div>
+    <div class="inspector-section"><small>SAFE COMMAND CHANNEL</small><div class="command-buttons"><button data-command="PING">PING</button><button data-command="HEALTH_CHECK">HEALTH CHECK</button><button data-command="COLLECT_DIAGNOSTICS">DIAGNOSTICS</button><button data-command="LIST_SERVICES">LIST SERVICES</button></div></div>
+    <div class="inspector-section"><small>PRIVILEGED COMMAND CHANNEL</small><div class="privileged-service"><input id="priv-service-name" placeholder="Windows service name"><div class="command-buttons"><button data-priv-command="START_SERVICE">START</button><button data-priv-command="STOP_SERVICE">STOP</button><button data-priv-command="RESTART_SERVICE">RESTART</button></div></div><div class="command-buttons danger-commands"><button data-priv-command="REBOOT_HOST">QUEUE REBOOT</button><button data-priv-command="SHUTDOWN_HOST">QUEUE SHUTDOWN</button><button data-priv-command="ISOLATE_HOST">QUEUE ISOLATION</button></div><p class="command-warning">Privileged actions require independent clearance approval and remain execution-locked until enabled by Control Server policy.</p></div>
+    <div class="inspector-section"><small>CHANGE CONTROL</small><div class="command-buttons"><button id="asset-maint-30">30M MAINTENANCE</button><button id="asset-blast-radius">BLAST RADIUS</button></div></div>
+    <div class="inspector-section"><small>DISCOVERED WINDOWS SERVICES</small><div id="inspector-discovered"></div></div>
+    <div class="inspector-section"><small>RECENT WINDOWS EVENTS</small><div id="inspector-events"></div></div>
+    <div class="inspector-section"><small>TELEMETRY HISTORY</small><canvas id="asset-chart" width="600" height="180"></canvas></div>
+  </aside>
+  <section class="war-room-overlay" id="war-room-overlay">
+    <button class="war-room-close" id="war-room-close">×</button>
+    <div class="war-room-header"><div><small>INCIDENT COMMAND // LIVE OPERATIONS</small><h2 id="war-room-title">WAR ROOM</h2><p id="war-room-meta">Loading incident...</p></div><div class="war-room-score"><small>BLAST RADIUS</small><b id="war-room-score">0</b><span>/100</span></div></div>
+    <div class="war-room-kpis"><div><small>STATUS</small><b id="war-kpi-status">--</b></div><div><small>SEVERITY</small><b id="war-kpi-severity">--</b></div><div><small>ALERTS</small><b id="war-kpi-alerts">0</b></div><div><small>OPEN TASKS</small><b id="war-kpi-tasks">0</b></div><div><small>RESPONDERS</small><b id="war-kpi-responders">0</b></div><div><small>DURATION</small><b id="war-kpi-duration">--</b></div></div>
+    <div class="war-room-command-grid">
+      <section class="panel war-editor"><div class="panel-title"><div><small>INCIDENT STATE</small><b>COMMAND PROFILE</b></div><span class="live-tag red">EDITABLE</span></div><div class="war-editor-grid"><label>STATUS<select id="war-edit-status"><option>ACTIVE</option><option>MONITORING</option><option>CONTAINED</option><option>RESOLVED</option><option>CLOSED</option></select></label><label>SEVERITY<select id="war-edit-severity"><option>NOTICE</option><option>WARNING</option><option>HIGH</option><option>CRITICAL</option><option>EMERGENCY</option></select></label><label>PRIORITY<select id="war-edit-priority"><option>P1</option><option>P2</option><option>P3</option><option>P4</option></select></label><label>COMMANDER<input id="war-edit-commander"></label><label>OWNER TEAM<input id="war-edit-owner"></label><label class="wide">SUMMARY<textarea id="war-edit-summary"></textarea></label><label class="wide">IMPACT<textarea id="war-edit-impact"></textarea></label><label class="wide">ROOT CAUSE<textarea id="war-edit-root"></textarea></label><label class="wide">RESOLUTION<textarea id="war-edit-resolution"></textarea></label><button id="war-save-incident">SAVE INCIDENT STATE</button></div></section>
+      <section class="panel"><div class="panel-title"><div><small>IMPACT MAP</small><b>AFFECTED SERVICES</b></div></div><div id="war-room-services" class="war-room-services"></div><div class="war-linked-alerts" id="war-room-alerts"></div></section>
+    </div>
+    <div class="war-room-grid war-room-ops-grid"><section class="panel"><div class="panel-title"><div><small>RESPONSE EXECUTION</small><b>INCIDENT TASK BOARD</b></div><button class="mini-action" id="war-add-task">+ TASK</button></div><div id="war-room-tasks" class="war-room-tasks"></div></section><section class="panel"><div class="panel-title"><div><small>COMMAND TEAM</small><b>RESPONDERS</b></div><button class="mini-action" id="war-add-responder">+ RESPONDER</button></div><div id="war-room-responders" class="war-room-responders"></div></section></div>
+    <div class="war-room-grid war-room-ops-grid"><section class="panel"><div class="panel-title"><div><small>INCIDENT HISTORY</small><b>COMMAND TIMELINE</b></div></div><div id="war-room-timeline" class="war-room-timeline"></div></section><section class="panel"><div class="panel-title"><div><small>EVIDENCE / ARTIFACTS</small><b>INCIDENT EVIDENCE</b></div><button class="mini-action" id="war-add-evidence">+ EVIDENCE</button></div><div id="war-room-evidence" class="war-room-evidence"></div></section></div>
+    <div class="war-command-bar"><button id="war-diagnostics">COLLECT DIAGNOSTICS</button><button id="war-health-sweep">RUN HEALTH SWEEP</button><button id="war-recovery">CONTROLLED RECOVERY</button><button id="war-room-note">ADD COMMAND NOTE</button><button id="war-room-resolve">RESOLVE INCIDENT</button></div>
+  </section>
+
+  <section class="identity-editor-overlay" id="identity-editor-overlay"><div class="identity-editor"><button class="inspector-close" id="identity-editor-close">×</button><div class="inspector-kicker">UNIFIED DPN IDENTITY // OPERATOR EDITOR</div><h2 id="identity-editor-title">EDIT IDENTITY</h2><div class="identity-editor-mode" id="identity-editor-mode">ADMINISTRATIVE IDENTITY EDIT</div><div class="identity-editor-grid"><label>DISPLAY NAME<input id="edit-user-display"></label><label>USERNAME<input id="edit-user-username"></label><label>EMAIL<input id="edit-user-email"></label><label>TITLE<input id="edit-user-title"></label><label>DEPARTMENT<input id="edit-user-department"></label><label>STATUS<select id="edit-user-status"><option>ACTIVE</option><option>DISABLED</option></select></label><label class="wide">ROLES<select id="edit-user-roles" multiple></select></label></div><div class="identity-editor-actions"><button id="edit-user-save">SAVE IDENTITY</button><button id="edit-user-reset-password">RESET PASSWORD</button><button id="edit-user-reset-mfa">RESET MFA</button><button id="edit-user-revoke-sessions">REVOKE SESSIONS</button></div></div></section>
+  <section class="dpn-modal-overlay" id="dpn-modal-overlay" aria-hidden="true"><div class="dpn-modal" id="dpn-modal"><div class="dpn-modal-reactor" aria-hidden="true"><i></i><i></i><span>DPN</span></div><div class="dpn-modal-header"><div><small id="dpn-modal-kicker">DPN CONTROL</small><h2 id="dpn-modal-title">CONTROL ACTION</h2><p id="dpn-modal-description"></p></div><button class="dpn-modal-x" id="dpn-modal-x" type="button">×</button></div><form id="dpn-modal-form"><div class="dpn-modal-fields" id="dpn-modal-fields"></div><div class="dpn-modal-message" id="dpn-modal-message"></div><div class="dpn-modal-actions"><button type="button" id="dpn-modal-cancel">CANCEL</button><button type="submit" id="dpn-modal-confirm">CONFIRM</button></div></form></div></section>
+  <div class="toast" id="toast"><span></span><div><small>NEXUS</small><b id="toast-text">Synchronized</b></div></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DPN Operational Control Integration Manifest",
+  "type": "object",
+  "required": ["integration_id", "name", "project_id", "kind", "capabilities"],
+  "properties": {
+    "integration_id": {"type":"string","pattern":"^INT-[A-Z0-9_-]+$"},
+    "name": {"type":"string","minLength":2},
+    "project_id": {"type":"string"},
+    "kind": {"type":"string"},
+    "version": {"type":"string"},
+    "capabilities": {"type":"array","items":{"type":"string"},"uniqueItems":true},
+    "topics": {"type":"array","items":{"type":"string"},"uniqueItems":true}
+  },
+  "additionalProperties": true
+}
