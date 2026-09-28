@@ -4,14 +4,21 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
     name: Verify (${{ matrix.os }} / Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -20,6 +27,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -32,10 +41,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt
       - name: Python compile check
-        run: python -m compileall -q app agent sdk desktop.py windows_service.py
+        run: python -m compileall -q app agent sdk tools desktop.py windows_service.py
+      - name: Python correctness lint
+        run: python -m ruff check .
       - name: JavaScript syntax check
         run: node --check app/static/app.js
-      - name: Python tests
-        run: python -m pytest -q
+      - name: Python tests (deprecations fail the build)
+        run: python -m pytest -q -W error::DeprecationWarning
       - name: UI behavior tests
         run: node --test tests/ui_behavior.test.cjs
