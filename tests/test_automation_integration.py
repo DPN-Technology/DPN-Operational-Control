@@ -114,7 +114,7 @@ def test_signed_inbox_ack_bound_to_destination_and_operation(bus, database):
     source_secret = main.integration_secret("INT-SOURCE", 1)
     sink_secret = main.integration_secret("INT-SINK", 1)
     body = json.dumps({"event_type": "NOTICE", "topic": "operations.alerts", "payload": {"message": "one"}}).encode()
-    published = bus.post("/api/v1/integration-bus/events", data=body, headers=sign("INT-SOURCE", source_secret, body))
+    published = bus.post("/api/v1/integration-bus/events", content=body, headers=sign("INT-SOURCE", source_secret, body))
     assert published.status_code == 200, published.text
     event_id = published.json()["event_id"]
     inbox_body = b'{}'

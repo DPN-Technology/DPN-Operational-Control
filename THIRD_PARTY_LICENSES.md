@@ -21,6 +21,9 @@ DPN Operational Control does not vendor its Python dependencies into this reposi
 | --- | --- | --- | --- |
 | pytest | `pytest>=8.0,<10` | MIT | Python test runner |
 | HTTPX | `httpx>=0.27,<1` | BSD-3-Clause | FastAPI/TestClient HTTP test support |
+| Ruff | `ruff>=0.16.9,<1` | MIT | Correctness-focused Python lint gate |
+| Bandit | `bandit>=1.9.4,<2` | Apache-2.0 | Python static security analysis |
+| pip-audit | `pip-audit>=2.10.1,<3` | Apache-2.0 | Known-vulnerability dependency audit |
 
 ## Release discipline
 

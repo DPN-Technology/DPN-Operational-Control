@@ -16,6 +16,7 @@ import time
 import uuid
 import urllib.request
 import urllib.error
+from contextlib import asynccontextmanager
 import jwt
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -127,7 +128,27 @@ if CONFIG.get("identity_issuer") == "dpn://identity":
     CONFIG_PATH.write_text(json.dumps(CONFIG, indent=2), encoding="utf-8")
 
 VERSION = "0.13.0"
-app = FastAPI(title="DPN Operational Control", version=VERSION)
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    global _telemetry_thread_started
+    init_db()
+    # Register the embedded Control Server synchronously so workflows and the UI
+    # have a valid local target before the background telemetry loop's first tick.
+    try:
+        conn = db()
+        upsert_asset(conn, collect_local_metrics())
+        conn.commit()
+        conn.close()
+    except Exception:
+        pass
+    if not _telemetry_thread_started:
+        _telemetry_thread_started = True
+        threading.Thread(target=telemetry_loop, name="DPN-OC-Telemetry", daemon=True).start()
+    yield
+
+
+app = FastAPI(title="DPN Operational Control", version=VERSION, lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
@@ -1712,21 +1733,6 @@ def telemetry_loop() -> None:
 
 
 _telemetry_thread_started = False
-
-
-@app.on_event("startup")
-def startup() -> None:
-    global _telemetry_thread_started
-    init_db()
-    # Register the embedded Control Server synchronously so workflows and the UI
-    # have a valid local target before the background telemetry loop's first tick.
-    try:
-        conn = db(); upsert_asset(conn, collect_local_metrics()); conn.commit(); conn.close()
-    except Exception:
-        pass
-    if not _telemetry_thread_started:
-        _telemetry_thread_started = True
-        threading.Thread(target=telemetry_loop, name="DPN-OC-Telemetry", daemon=True).start()
 
 
 @app.get("/")
