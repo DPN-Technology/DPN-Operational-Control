@@ -44,6 +44,8 @@ Execute `docs/superpowers/plans/2026-10-02-operational-control-repository-securi
 **Files:**
 - Create: `.dpn/operational-control.json`
 - Create: `.github/scripts/dpn_repository_gate.py`
+- Create: `.github/dependabot.yml`
+- Create/Modify: `.github/workflows/secret-scan.yml`
 - Create: `docs/DPN_OPERATIONAL_CONTROL.md`
 - Modify: `.github/workflows/ci.yml`
 - Modify: `.github/workflows/security-gate.yml`
@@ -84,6 +86,8 @@ Execute `docs/superpowers/plans/2026-10-02-operational-control-repository-securi
 **Files:**
 - Create: `.dpn/operational-control.json`
 - Create: `.github/scripts/dpn_repository_gate.py`
+- Create: `.github/dependabot.yml`
+- Create/Modify: `.github/workflows/secret-scan.yml`
 - Create: `docs/DPN_OPERATIONAL_CONTROL.md`
 - Modify: `.github/workflows/source-validation.yml`
 - Modify: `.github/workflows/security-quality.yml`
@@ -115,6 +119,8 @@ Execute `docs/superpowers/plans/2026-10-02-operational-control-repository-securi
 **Files:**
 - Create: `.dpn/operational-control.json`
 - Create: `.github/scripts/dpn_repository_gate.py`
+- Create: `.github/dependabot.yml`
+- Create/Modify: `.github/workflows/secret-scan.yml`
 - Create: `docs/DPN_OPERATIONAL_CONTROL.md`
 - Modify: `.github/workflows/ci.yml`
 - Modify: `.github/workflows/security-gate.yml`
@@ -146,6 +152,8 @@ Execute `docs/superpowers/plans/2026-10-02-operational-control-repository-securi
 **Files:**
 - Create: `.dpn/operational-control.json`
 - Create: `.github/scripts/dpn_repository_gate.py`
+- Create: `.github/dependabot.yml`
+- Create/Modify: `.github/workflows/secret-scan.yml`
 - Create: `src/dpnOperationalControl.js`
 - Create: `tests/operationalControl.test.js`
 - Modify: `src/server.js`
@@ -178,6 +186,8 @@ Execute `docs/superpowers/plans/2026-10-02-operational-control-repository-securi
 **Files:**
 - Create: `.dpn/operational-control.json`
 - Create: `.github/scripts/dpn_repository_gate.py`
+- Create: `.github/dependabot.yml`
+- Create/Modify: `.github/workflows/secret-scan.yml`
 - Create: `lib/dpnOperationalControl.js`
 - Create: `tests/operationalControl.test.js`
 - Modify: `server.js`
@@ -209,6 +219,8 @@ Execute `docs/superpowers/plans/2026-10-02-operational-control-repository-securi
 **Files:**
 - Create: `.dpn/operational-control.json`
 - Create: `.github/scripts/dpn_repository_gate.py`
+- Create: `.github/dependabot.yml`
+- Create/Modify: `.github/workflows/secret-scan.yml`
 - Create: `lib/dpnOperationalControl.js`
 - Create: `tests/operationalControl.test.js`
 - Modify: `server.js`
@@ -242,6 +254,8 @@ Execute `docs/superpowers/plans/2026-10-02-operational-control-repository-securi
 **Files:**
 - Create: `.dpn/operational-control.json`
 - Create: `.github/scripts/dpn_repository_gate.py`
+- Create: `.github/dependabot.yml`
+- Create/Modify: `.github/workflows/secret-scan.yml`
 - Create: `app/dpn_operational_control.py`
 - Create: `tests/test_operational_control.py`
 - Modify: application startup boundary used by the current PySide6 app.
@@ -273,7 +287,7 @@ Execute `docs/superpowers/plans/2026-10-02-operational-control-repository-securi
 - [ ] All eight repositories contain valid Tier A DPN control contracts.
 - [ ] All external Actions in scoped workflows are full-SHA pinned.
 - [ ] All checkout usage defaults to `persist-credentials: false`.
-- [ ] All Tier A repos have a working CI gate, secret scan, dependency analysis where applicable, workflow-security gate, SAST, license record, and release-integrity path.
+- [ ] All Tier A repos have a working CI gate, PR/push secret scan plus full-history manual/scheduled scanning, dependency analysis where applicable, Dependabot for GitHub Actions and actual package ecosystems, workflow-security gate, SAST, license record, and release-integrity path.
 - [ ] Operational Control can display repository posture for all eight without treating missing evidence as PASS.
 - [ ] Runtime-linked products report health/release identity without transmitting domain-sensitive data.
 - [ ] DPN OS appears through agent/release evidence without introducing arbitrary remote shell.
