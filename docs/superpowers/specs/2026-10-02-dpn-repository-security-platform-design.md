@@ -67,6 +67,16 @@ GitHub Actions workflows should default to `contents: read` or narrower permissi
 
 Third-party Actions should be pinned to immutable full commit SHAs. Checkout steps should set `persist-credentials: false` unless a narrowly documented write operation requires otherwise.
 
+### 3.7 DPN Operational Control is the ecosystem control plane
+
+Every DPN product remains independently buildable and deployable, but DPN Operational Control is the authoritative operational control plane for the ecosystem.
+
+The repository hardening program must therefore do more than secure each repository in isolation. Each DPN repository and runtime must become a first-class managed system that Operational Control can identify, observe, correlate with source and releases, and selectively control through explicit capabilities.
+
+This design must extend the existing Operational Control architecture — Integration Fabric, linked-program health, NEXUS topology, Unified DPN Identity, Automation Fabric, War Room, readiness reporting, and enrolled agents — rather than create a second competing control system.
+
+Operational Control must never require arbitrary unrestricted remote shell access to manage DPN products. Control capabilities are explicit, allowlisted, authenticated, auditable, and approval-gated according to risk.
+
 ## 4. Baseline Repository Controls
 
 ### 4.1 Continuous integration
@@ -173,6 +183,38 @@ A repository may only advertise a release as DPN-verified when:
 - release metadata matches source;
 - known blocking security findings are resolved or explicitly accepted.
 
+### 4.10 DPN Control Contract
+
+Every actively managed DPN repository must carry a machine-readable control-plane manifest at `.dpn/operational-control.json` unless a repository-specific technical constraint requires an equivalent documented location.
+
+The contract identifies the product to Operational Control and should declare, as applicable:
+- stable DPN product/project identifier;
+- repository identity and default branch;
+- integration identity;
+- product name and version source;
+- security tier;
+- runtime/technology profile;
+- health and telemetry capabilities;
+- supported Operational Control commands;
+- service/dependency relationships;
+- CI and security gate names;
+- release artifact types;
+- deployment targets or deployment class;
+- SBOM/provenance expectations;
+- ownership and third-party license record locations.
+
+The manifest must not contain integration secrets, API tokens, private keys, passwords, or other credentials.
+
+### 4.11 Source-to-runtime traceability
+
+For deployed DPN software, Operational Control should be able to correlate the running instance to the engineering chain:
+
+`Repository -> Commit -> CI -> Security Gates -> Build -> SBOM -> Attestation -> Release -> Deployment -> Running Instance`
+
+A runtime heartbeat should report enough non-secret identity information to establish version/release identity. Where a release manifest or attestation exists, Operational Control should retain the relevant immutable identifiers and verification state.
+
+Runtime health alone must not imply release trust. A service can be operational while its release-security state is unknown, stale, or failed; those states must remain distinct.
+
 ## 5. Stack Profiles
 
 ### 5.1 Node.js / JavaScript / TypeScript
@@ -251,7 +293,124 @@ Expected gates:
 - security-sensitive pattern scanning;
 - release/package manifest validation.
 
-## 6. Repository-Specific Priority Classes
+## 6. Operational Control Integration Architecture
+
+### 6.1 Runtime plane
+
+DPN applications use the existing Operational Control Integration Fabric and linked-program health contract for runtime communications.
+
+Programs should emit signed, replay-protected events such as:
+- heartbeat and health;
+- startup/shutdown;
+- version/release identity;
+- service degradation/failure;
+- security-relevant runtime events;
+- operational warnings;
+- dependency state;
+- application-specific telemetry that is safe and useful to central operations.
+
+Operational Control projects this state into NEXUS, health rollups, Event Stream, alerts, incidents, and War Room workflows.
+
+### 6.2 Engineering and security plane
+
+Operational Control will maintain an engineering/security view of DPN repositories.
+
+For each repository, the control plane should be able to represent:
+- default branch and current source revision;
+- open pull requests relevant to release readiness;
+- required CI check state;
+- test/build state;
+- SAST/CodeQL state where available;
+- dependency vulnerability state;
+- secret-scan state;
+- GitHub Actions workflow-security state;
+- SBOM/provenance state;
+- third-party license status;
+- current verified release;
+- known security exceptions and their expiry;
+- runtime/version drift between deployed systems and verified releases.
+
+GitHub monitoring should normally use narrowly scoped read access. Write operations use separate explicit capabilities and credentials.
+
+### 6.3 Release and deployment plane
+
+Operational Control should understand releases as governed objects rather than only version strings.
+
+A DPN release record should be able to reference:
+- repository;
+- immutable commit;
+- tag/version;
+- gate results;
+- checksums;
+- SBOM;
+- provenance/attestation;
+- packaged artifacts;
+- approval state;
+- deployment targets;
+- deployed instances;
+- rollback target.
+
+The control plane may request release/deployment operations, but high-impact operations remain approval-gated and auditable.
+
+### 6.4 Command model
+
+Operational Control commands must be capability-based and allowlisted.
+
+Examples of intended capabilities include:
+- run health check;
+- collect diagnostics;
+- request repository/security rescan;
+- request CI validation;
+- prepare a release candidate;
+- deploy an already approved release;
+- rollback to an approved release;
+- restart an approved service;
+- enter/exit maintenance;
+- rotate an integration credential through an approved workflow;
+- isolate a compromised DPN service or host using an explicitly designed containment workflow.
+
+Arbitrary remote shell execution is not a standard DPN control-plane capability.
+
+### 6.5 Identity, credentials, and trust separation
+
+Runtime Integration Fabric credentials, GitHub read credentials, GitHub write/release credentials, artifact-signing credentials, and privileged host/agent credentials must remain separate.
+
+Compromise of one integration identity must not grant repository administration, signing authority, or arbitrary host control.
+
+Operational Control stores or accesses secrets only through the narrow credential mechanism required for the capability. Secrets must not be committed to the control manifest or repository source.
+
+### 6.6 Repository Security Center
+
+Operational Control should gain a Repository Security Center that presents the security posture of all managed DPN repositories in one place.
+
+At minimum it should distinguish:
+- PASS;
+- WARNING;
+- FAIL;
+- UNKNOWN / NOT CONFIGURED;
+- EXCEPTION ACTIVE.
+
+The dashboard should not convert missing evidence into a passing state.
+
+Material failures in critical repositories should be able to create Operational Control alerts and, according to policy, War Room incidents.
+
+### 6.7 Future DPN product onboarding
+
+A future DPN application should become manageable without custom hard-coded Operational Control logic.
+
+Normal onboarding should consist of:
+1. create/register the DPN project identity;
+2. add the `.dpn/operational-control.json` contract;
+3. adopt the appropriate DPN CI/security profile;
+4. provision a scoped Integration Fabric identity;
+5. integrate the Python, TypeScript, or future supported DPN SDK/adapter;
+6. emit the standard heartbeat/release identity;
+7. declare supported commands and dependencies;
+8. verify the project appears correctly in NEXUS and Repository Security Center.
+
+This is the long-term extensibility contract for the DPN ecosystem.
+
+## 7. Repository-Specific Priority Classes
 
 ### Tier A — Critical / high-trust systems
 
@@ -287,7 +446,7 @@ These repositories retain full secret/workflow/supply-chain protection while emp
 
 Priority class controls rollout order and review depth, not whether the baseline applies.
 
-## 7. Branch and Pull-Request Strategy
+## 8. Branch and Pull-Request Strategy
 
 Hardening work should be performed on dedicated security branches and merged through pull requests.
 
@@ -302,7 +461,7 @@ Per-repository rollout:
 
 Direct-to-`main` writes are not the default rollout method.
 
-## 8. Branch Protection / Ruleset Target
+## 9. Branch Protection / Ruleset Target
 
 Where supported through GitHub repository settings, default branches should eventually enforce:
 - pull requests before merge;
@@ -316,7 +475,7 @@ Where supported through GitHub repository settings, default branches should even
 
 Because the installed GitHub integration may not expose branch-protection/ruleset mutation, repository files must document the desired settings and flag any settings that require manual GitHub configuration.
 
-## 9. Security Exceptions
+## 10. Security Exceptions
 
 A gate exception must be explicit and documented.
 
@@ -331,7 +490,7 @@ An exception record should contain:
 
 Permanent silent suppression of a material security finding is not acceptable.
 
-## 10. Rollout Order
+## 11. Rollout Order
 
 ### Phase 1 — Normalize critical repositories
 DPN-AI, DPN-OS, DPN-Operational-Control, DPN-Executive-Control-System, DPN-Watch-Tower, DPN-Human-Resources-Software, DPN-Workforce-Time-Management-System, DPN-Aqua-Labs-Point-of-Sale-System.
@@ -345,7 +504,7 @@ DPN-War-Simulator, DPN-Tool-Die-Simulator, DPN-QB-FiveM-Scripts.
 ### Phase 4 — Portfolio verification
 Re-audit all 17 repositories for baseline consistency, unresolved exceptions, action pinning, release evidence, stale workflows, and remaining security gaps.
 
-## 11. Success Criteria
+## 12. Success Criteria
 
 The rollout is complete when every in-scope repository has:
 - a working primary CI gate;
@@ -357,6 +516,9 @@ The rollout is complete when every in-scope repository has:
 - third-party license/dependency tracking when external code is consumed;
 - release-integrity controls appropriate to whether the repo produces artifacts;
 - no known unreviewed security-hardening regression;
-- a documented list of GitHub settings that must be enforced outside repository code.
+- a documented list of GitHub settings that must be enforced outside repository code;
+- a valid DPN Control Contract or documented equivalent;
+- an Operational Control project/integration identity where the product is operationally managed;
+- source/release/runtime identity correlation where the repository produces deployable software.
 
-Portfolio-level success additionally requires that stronger existing controls remain intact and that the shared baseline can evolve without forcing every repository into the same technology stack.
+Portfolio-level success additionally requires that stronger existing controls remain intact, that the shared baseline can evolve without forcing every repository into the same technology stack, and that DPN Operational Control can serve as the authoritative cross-product view of repository security, release trust, deployed version, and runtime health.
