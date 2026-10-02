@@ -10,6 +10,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main
+from app.control_contract import ControlContract
+from app.repository_security import upsert_managed_repository
 
 
 @pytest.fixture
@@ -100,4 +102,84 @@ def test_signed_heartbeat_populates_program_health_and_stale_state(database):
     stale = next(p for p in programs if p["integration_id"] == "INT-HEALTH")
     assert stale["status"] == "OFFLINE"
     assert stale["online"] is False
+    conn.close()
+
+
+def test_signed_heartbeat_release_identity_records_observed_deployment_only(database):
+    conn = database()
+    conn.execute(
+        "INSERT INTO integrations(integration_id,project_id,name,kind,status,health,version,created_at) VALUES(?,?,?,?,?,?,?,?)",
+        ("INT-RELEASE", "DPN-PROJ-0007", "Release Identity Probe", "APPLICATION", "AWAITING_LINK", 0, "1.0.0", main.utcnow()),
+    )
+    contract = ControlContract.model_validate(
+        {
+            "schema_version": "1.0",
+            "product_id": "DPN-RELEASE-PROBE",
+            "name": "DPN Release Probe",
+            "repository": {
+                "full_name": "DevelopPioneerNavigate/DPN-Release-Probe",
+                "default_branch": "main",
+            },
+            "security": {"tier": "A", "required_gates": ["ci"]},
+            "runtime": {
+                "mode": "persistent-service",
+                "integration_id": "INT-RELEASE",
+                "version_source": "package",
+                "capabilities": ["health_check"],
+                "telemetry": ["health", "release"],
+            },
+            "release": {
+                "artifact_types": ["source"],
+                "requires_sbom": True,
+                "requires_provenance": True,
+            },
+            "ownership": {"owner": "DPN Technology"},
+        }
+    )
+    upsert_managed_repository(conn, contract)
+    secret = main.integration_secret("INT-RELEASE", 1)
+    conn.close()
+
+    body = json.dumps(
+        {
+            "event_type": "HEARTBEAT",
+            "topic": "integration.heartbeat",
+            "status": "ONLINE",
+            "health": 98,
+            "version": "1.2.3",
+            "payload": {
+                "telemetry": {
+                    "instance_id": "RELEASE-PROBE-01",
+                    "deployment_id": "RELEASE-PROBE-PROD",
+                },
+                "release": {
+                    "commit_sha": "a" * 40,
+                    "release_id": "v1.2.3",
+                    "artifact_digest": "sha256:" + "b" * 64,
+                    "build_id": "build-123",
+                },
+            },
+        }
+    ).encode()
+    response = TestClient(main.app).post(
+        "/api/v1/integration-bus/events",
+        content=body,
+        headers=_sign("INT-RELEASE", secret, body),
+    )
+    assert response.status_code == 200, response.text
+
+    conn = database()
+    deployment = conn.execute(
+        "SELECT * FROM deployment_identities WHERE repository_id='DPN-RELEASE-PROBE'"
+    ).fetchone()
+    assert deployment is not None
+    assert deployment["deployment_id"] == "RELEASE-PROBE-PROD"
+    assert deployment["instance_id"] == "RELEASE-PROBE-01"
+    assert deployment["runtime_status"] == "ONLINE"
+    assert deployment["release_id"] == "v1.2.3"
+    assert deployment["commit_sha"] == "a" * 40
+    assert deployment["artifact_digest"] == "sha256:" + "b" * 64
+    assert conn.execute(
+        "SELECT COUNT(*) FROM release_evidence WHERE repository_id='DPN-RELEASE-PROBE'"
+    ).fetchone()[0] == 0
     conn.close()

@@ -30,6 +30,15 @@ from pydantic import BaseModel, Field, ConfigDict
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
+from app.control_contract import load_control_contract
+from app.github_security_collector import collect_all_managed_repositories
+from app.repository_security import (
+    initialize_repository_security_schema,
+    record_deployment_identity,
+    repository_security_summary,
+    upsert_managed_repository,
+)
+
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 PACKAGE_ROOT = BASE_DIR.parent
@@ -378,6 +387,12 @@ def required_permission(method: str, path: str) -> tuple[str | None, int]:
     method = method.upper()
     if path.startswith("/api/v1/identity") and path != "/api/v1/identity/discovery":
         return "identity.admin", 4
+    if path.startswith("/api/v1/repositories/security"):
+        if method == "GET":
+            return None, 0
+        return "security.admin", 4
+    if path.startswith("/api/v1/releases/trust") and method == "GET":
+        return None, 0
     if path.startswith("/api/v1/security"):
         return "security.admin", 4
     # Health/topology reads are safe for any authenticated operator.  Mutating
@@ -1207,6 +1222,10 @@ def init_db() -> None:
     # every startup.  Keep this call here as well as in the bus handlers so a
     # freshly booted server is ready to accept signed integration events.
     ensure_delivery_schema(conn)
+    initialize_repository_security_schema(conn)
+    control_contract_path = PACKAGE_ROOT / ".dpn" / "operational-control.json"
+    if control_contract_path.exists():
+        upsert_managed_repository(conn, load_control_contract(control_contract_path))
     conn.commit()
     conn.close()
 
@@ -3696,6 +3715,12 @@ async def integration_bus_event(request: Request, x_dpn_integration_id: str = He
         payload=IntegrationEventInput.model_validate_json(body)
     except Exception as exc:
         conn.rollback(); conn.close(); raise HTTPException(status_code=422,detail=f"Invalid integration event: {exc}")
+    release_identity = None
+    if isinstance(payload.payload, dict) and "release" in payload.payload:
+        try:
+            release_identity = _validated_runtime_release_identity(payload.payload.get("release"))
+        except ValueError as exc:
+            conn.rollback(); conn.close(); raise HTTPException(status_code=422, detail=f"Invalid release identity: {exc}")
     eid=f"IEV-{uuid.uuid4().hex[:12].upper()}"; now=utcnow(); severity=payload.severity.upper(); status=(payload.status or ("ONLINE" if payload.event_type.upper() in {"HEARTBEAT","HEALTH"} else integration["status"])).upper(); health=payload.health if payload.health is not None else (100 if status=="ONLINE" else integration["health"])
     conn.execute("INSERT INTO integration_events(event_id,integration_id,event_type,severity,topic,latency_ms,payload_json,created_at) VALUES(?,?,?,?,?,?,?,?)",(eid,x_dpn_integration_id,payload.event_type.upper(),severity,payload.topic,payload.latency_ms,json.dumps(payload.payload),now))
     telemetry = {}
@@ -3725,6 +3750,33 @@ async def integration_bus_event(request: Request, x_dpn_integration_id: str = He
         alert_source=f"{x_dpn_integration_id}::{payload.event_type.upper()}"
         if not conn.execute("SELECT 1 FROM alerts WHERE source=? AND status='OPEN'",(alert_source,)).fetchone():
             create_alert(conn,severity,f"{integration['name']} integration event",alert_source,str(payload.payload.get('message') or payload.topic)[:700])
+    if release_identity and payload.event_type.upper() in {"HEARTBEAT", "HEALTH"}:
+        managed = conn.execute(
+            "SELECT repository_id FROM managed_repositories WHERE integration_id=?",
+            (x_dpn_integration_id,),
+        ).fetchone()
+        if managed:
+            deployment_id = str(telemetry.get("deployment_id") or x_dpn_integration_id)[:200]
+            instance_id = str(telemetry.get("instance_id") or x_dpn_integration_id)[:200]
+            record_deployment_identity(
+                conn,
+                {
+                    "repository_id": managed["repository_id"],
+                    "deployment_id": deployment_id,
+                    "instance_id": instance_id,
+                    "version": payload.version or integration["version"] or "",
+                    "commit_sha": release_identity.get("commit_sha", ""),
+                    "release_id": release_identity.get("release_id", ""),
+                    "artifact_digest": release_identity.get("artifact_digest", ""),
+                    "runtime_status": status,
+                    "observed_at": now,
+                    "metadata": {
+                        "build_id": release_identity.get("build_id", ""),
+                        "source": "integration-heartbeat",
+                        "integration_id": x_dpn_integration_id,
+                    },
+                },
+            )
     conn.commit(); conn.close(); return {"status":"accepted","event_id":eid,"integration_id":x_dpn_integration_id,"routes_updated":len(matching)}
 
 
@@ -3786,6 +3838,119 @@ async def integration_bus_ack(request: Request, x_dpn_integration_id: str = Head
 def integration_bus_status() -> dict[str,Any]:
     conn=db(); integrations=rows(conn,"SELECT * FROM integrations ORDER BY id"); routes=rows(conn,"SELECT * FROM integration_routes ORDER BY id"); recent=rows(conn,"SELECT * FROM integration_events ORDER BY id DESC LIMIT 30"); programs, summary = integration_health_snapshot(conn); conn.close()
     return {"registered":len(integrations),"online":summary["online"],"routes":routes,"events":recent,"fabric_health":summary["fabric_health"],"programs":programs,"summary":summary}
+
+
+def _validated_runtime_release_identity(value: Any) -> dict[str, str] | None:
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise ValueError("release identity must be an object")
+    allowed = {"commit_sha", "release_id", "artifact_digest", "build_id"}
+    unknown = sorted(set(value) - allowed)
+    if unknown:
+        raise ValueError(f"unsupported release identity field(s): {', '.join(unknown)}")
+    normalized = {key: str(raw) for key, raw in value.items() if raw is not None and str(raw)}
+    commit_sha = normalized.get("commit_sha")
+    if commit_sha and (len(commit_sha) != 40 or any(ch not in "0123456789abcdefABCDEF" for ch in commit_sha)):
+        raise ValueError("commit_sha must be a 40-character hexadecimal Git commit SHA")
+    artifact_digest = normalized.get("artifact_digest")
+    if artifact_digest:
+        prefix = "sha256:"
+        digest = artifact_digest[len(prefix):] if artifact_digest.startswith(prefix) else ""
+        if len(digest) != 64 or any(ch not in "0123456789abcdefABCDEF" for ch in digest):
+            raise ValueError("artifact_digest must be sha256:<64 hexadecimal characters>")
+    for key in ("release_id", "build_id"):
+        text = normalized.get(key)
+        if text and (len(text) > 200 or any(ch in text for ch in "\r\n\0")):
+            raise ValueError(f"{key} contains invalid characters or is too long")
+    return normalized
+
+
+def _deployment_release_trust(conn: sqlite3.Connection, deployment: dict[str, Any]) -> str:
+    release_id = str(deployment.get("release_id") or "")
+    if not release_id:
+        return "UNKNOWN"
+    release = conn.execute(
+        "SELECT * FROM release_evidence WHERE repository_id=? AND release_id=?",
+        (deployment["repository_id"], release_id),
+    ).fetchone()
+    if not release:
+        return "UNKNOWN"
+    evidence = dict(release)
+    if evidence.get("state") != "PASS":
+        return str(evidence.get("state") or "UNKNOWN")
+    if deployment.get("commit_sha") and evidence.get("commit_sha") and deployment["commit_sha"] != evidence["commit_sha"]:
+        return "FAIL"
+    if deployment.get("artifact_digest") and evidence.get("artifact_digest") and deployment["artifact_digest"] != evidence["artifact_digest"]:
+        return "FAIL"
+    return "PASS"
+
+
+def repository_security_detail(conn: sqlite3.Connection, product_id: str) -> dict[str, Any]:
+    summary = next((item for item in repository_security_summary(conn) if item["product_id"] == product_id), None)
+    if not summary:
+        raise HTTPException(status_code=404, detail="Managed repository not found")
+    releases = rows(
+        conn,
+        "SELECT * FROM release_evidence WHERE repository_id=? ORDER BY collected_at DESC, release_id DESC",
+        (summary["repository_id"],),
+    )
+    deployments = rows(
+        conn,
+        "SELECT * FROM deployment_identities WHERE repository_id=? ORDER BY observed_at DESC, deployment_id",
+        (summary["repository_id"],),
+    )
+    for deployment in deployments:
+        deployment["release_trust"] = _deployment_release_trust(conn, deployment)
+    exceptions = rows(
+        conn,
+        "SELECT * FROM repository_security_exceptions WHERE repository_id=? AND status='ACTIVE' ORDER BY expires_at",
+        (summary["repository_id"],),
+    )
+    return {**summary, "releases": releases, "deployments": deployments, "exceptions": exceptions}
+
+
+@app.get("/api/v1/repositories/security")
+def repositories_security() -> dict[str, Any]:
+    conn = db()
+    repositories = repository_security_summary(conn)
+    counts = {state: 0 for state in ("PASS", "WARNING", "FAIL", "UNKNOWN", "EXCEPTION_ACTIVE")}
+    for repository in repositories:
+        counts[repository["overall_state"]] = counts.get(repository["overall_state"], 0) + 1
+    conn.close()
+    return {"summary": {"repositories": len(repositories), "states": counts}, "repositories": repositories}
+
+
+@app.post("/api/v1/repositories/security/refresh")
+def repositories_security_refresh() -> dict[str, Any]:
+    conn = db()
+    try:
+        return collect_all_managed_repositories(conn)
+    finally:
+        conn.close()
+
+
+@app.get("/api/v1/repositories/security/{product_id}")
+def repository_security_get(product_id: str) -> dict[str, Any]:
+    conn = db()
+    try:
+        return repository_security_detail(conn, product_id)
+    finally:
+        conn.close()
+
+
+@app.get("/api/v1/releases/trust/{product_id}")
+def repository_release_trust(product_id: str) -> dict[str, Any]:
+    conn = db()
+    try:
+        detail = repository_security_detail(conn, product_id)
+        return {
+            "product_id": product_id,
+            "verified_release": detail["releases"][0] if detail["releases"] else None,
+            "deployments": detail["deployments"],
+        }
+    finally:
+        conn.close()
 
 
 @app.get("/api/v1/health")

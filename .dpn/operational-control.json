@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "product_id": "DPN-OPERATIONAL-CONTROL",
+  "name": "DPN Operational Control",
+  "repository": {
+    "full_name": "DevelopPioneerNavigate/DPN-Operational-Control",
+    "default_branch": "main"
+  },
+  "security": {
+    "tier": "A",
+    "required_gates": [
+      "ci",
+      "sast",
+      "secret_scan",
+      "dependencies",
+      "workflow_security",
+      "release_integrity",
+      "sbom",
+      "licenses"
+    ]
+  },
+  "runtime": {
+    "mode": "persistent-service",
+    "integration_id": "DPN-OC",
+    "version_source": "app.main.VERSION",
+    "capabilities": [
+      "health_check",
+      "collect_diagnostics"
+    ],
+    "telemetry": [
+      "health",
+      "version",
+      "release"
+    ]
+  },
+  "release": {
+    "artifact_types": [
+      "source"
+    ],
+    "requires_sbom": true,
+    "requires_provenance": true
+  },
+  "ownership": {
+    "owner": "DPN Technology",
+    "third_party_licenses": "THIRD_PARTY_LICENSES.md"
+  }
+}

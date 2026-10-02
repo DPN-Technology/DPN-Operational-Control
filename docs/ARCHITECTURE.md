@@ -32,3 +32,12 @@
 - Agent: `agent/dpn_agent.py` or the Windows agent service wrapper
 
 See the build bible, administration guide, Zero Trust guide, Integration Fabric guide, and production security checklist in this directory for deeper operational guidance.
+
+
+## DPN Control Contract
+
+Operational Control is the authoritative control plane for the DPN software ecosystem. Managed DPN repositories declare their non-secret control-plane identity and capabilities in `.dpn/operational-control.json`, validated by `tools/validate_control_contract.py` against the versioned contract implemented in `app/control_contract.py` and documented by `schemas/dpn-operational-control.schema.json`.
+
+The contract identifies the product, repository, security tier, runtime mode, allowed control capabilities, telemetry categories, release evidence requirements, and third-party license record. It never contains Integration Fabric secrets, GitHub credentials, signing keys, passwords, or tokens. Runtime identities, repository credentials, artifact-signing credentials, and privileged host credentials remain separate trust domains.
+
+The contract grants no authority by itself. Operational Control still applies its existing identity, approval, Integration Fabric, agent, and command-policy checks before any action is accepted.

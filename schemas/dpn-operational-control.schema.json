@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dpn.local/schemas/dpn-operational-control.schema.json",
+  "title": "DPN Operational Control Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "product_id", "name", "repository", "security", "runtime", "release", "ownership"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "product_id": {"type": "string", "minLength": 1},
+    "name": {"type": "string", "minLength": 1},
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["full_name", "default_branch"],
+      "properties": {
+        "full_name": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
+        "default_branch": {"type": "string", "minLength": 1}
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tier", "required_gates"],
+      "properties": {
+        "tier": {"enum": ["A", "B", "C"]},
+        "required_gates": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "capabilities", "telemetry"],
+      "properties": {
+        "mode": {"enum": ["persistent-service", "deployment-observed", "release-observed", "repository-library", "agent-managed", "serverless"]},
+        "integration_id": {"type": ["string", "null"]},
+        "version_source": {"type": ["string", "null"]},
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["health_check", "collect_diagnostics", "repository_security_rescan", "ci_validation", "prepare_release", "deploy_approved_release", "rollback_approved_release", "restart_service", "maintenance_mode", "rotate_integration_credential", "isolate_service"]
+          }
+        },
+        "telemetry": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        }
+      }
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_types", "requires_sbom", "requires_provenance"],
+      "properties": {
+        "artifact_types": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "requires_sbom": {"type": "boolean"},
+        "requires_provenance": {"type": "boolean"}
+      }
+    },
+    "ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner"],
+      "properties": {
+        "owner": {"type": "string", "minLength": 1},
+        "third_party_licenses": {"type": ["string", "null"], "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).*$"}
+      }
+    }
+  }
+}

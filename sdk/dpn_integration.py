@@ -3,10 +3,38 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import re
 import secrets
 import time
 import urllib.request
 from typing import Any
+
+
+_RELEASE_FIELDS = frozenset({"commit_sha", "release_id", "artifact_digest", "build_id"})
+_COMMIT_SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
+_ARTIFACT_DIGEST_RE = re.compile(r"^sha256:[0-9a-fA-F]{64}$")
+
+
+def _validated_release_identity(release: dict[str, Any] | None) -> dict[str, str] | None:
+    if release is None:
+        return None
+    if not isinstance(release, dict):
+        raise ValueError("release identity must be an object")
+    unknown = sorted(set(release) - _RELEASE_FIELDS)
+    if unknown:
+        raise ValueError(f"unsupported release identity field(s): {', '.join(unknown)}")
+    normalized = {key: str(value) for key, value in release.items() if value is not None and str(value)}
+    commit_sha = normalized.get("commit_sha")
+    if commit_sha and not _COMMIT_SHA_RE.fullmatch(commit_sha):
+        raise ValueError("commit_sha must be a 40-character hexadecimal Git commit SHA")
+    artifact_digest = normalized.get("artifact_digest")
+    if artifact_digest and not _ARTIFACT_DIGEST_RE.fullmatch(artifact_digest):
+        raise ValueError("artifact_digest must be sha256:<64 hexadecimal characters>")
+    for key in ("release_id", "build_id"):
+        value = normalized.get(key)
+        if value and (len(value) > 200 or any(ch in value for ch in "\r\n\0")):
+            raise ValueError(f"{key} contains invalid characters or is too long")
+    return normalized
 
 
 class DPNIntegrationClient:
@@ -50,8 +78,12 @@ class DPNIntegrationClient:
             "version": version,
         }, "events")
 
-    def heartbeat(self, health: int = 100, version: str | None = None, details: dict[str, Any] | None = None) -> dict[str, Any]:
-        return self.event("HEARTBEAT", "integration.heartbeat", {"telemetry": details or {}}, health=health, status="ONLINE", version=version)
+    def heartbeat(self, health: int = 100, version: str | None = None, details: dict[str, Any] | None = None, release: dict[str, Any] | None = None) -> dict[str, Any]:
+        release_identity = _validated_release_identity(release)
+        payload: dict[str, Any] = {"telemetry": details or {}}
+        if release_identity is not None:
+            payload["release"] = release_identity
+        return self.event("HEARTBEAT", "integration.heartbeat", payload, health=health, status="ONLINE", version=version)
 
     def inbox(self, limit: int = 100) -> dict[str, Any]:
         """Claim pending destination deliveries using the inbox signature domain."""
