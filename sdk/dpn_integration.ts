@@ -1,5 +1,12 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 
+export type DPNReleaseIdentity = {
+  commit_sha?: string;
+  release_id?: string;
+  artifact_digest?: string;
+  build_id?: string;
+};
+
 export type DPNIntegrationEvent = {
   event_type: string;
   severity?: string;
@@ -25,6 +32,20 @@ export type DPNIntegrationDelivery = {
   created_at: string;
   status: string;
 };
+
+function validateReleaseIdentity(release?: DPNReleaseIdentity): DPNReleaseIdentity | undefined {
+  if(!release) return undefined;
+  const allowed = new Set(["commit_sha","release_id","artifact_digest","build_id"]);
+  for(const key of Object.keys(release)) {
+    if(!allowed.has(key)) throw new Error(`Unsupported release identity field: ${key}`);
+  }
+  if(release.commit_sha && !/^[0-9a-fA-F]{40}$/.test(release.commit_sha)) throw new Error("commit_sha must be a 40-character hexadecimal Git commit SHA");
+  if(release.artifact_digest && !/^sha256:[0-9a-fA-F]{64}$/.test(release.artifact_digest)) throw new Error("artifact_digest must be sha256:<64 hexadecimal characters>");
+  for(const value of [release.release_id, release.build_id]) {
+    if(value && (value.length > 200 || /[\r\n\0]/.test(value))) throw new Error("release identity contains invalid characters or is too long");
+  }
+  return {...release};
+}
 
 export class DPNIntegrationClient {
   constructor(public server: string, public integrationId: string, private secret: string) {
@@ -53,8 +74,9 @@ export class DPNIntegrationClient {
     return this.post<{status:string;event_id:string}>("/api/v1/integration-bus/events", {severity:"INFO",topic:"general",latency_ms:0,payload:{},...event}, "events");
   }
 
-  heartbeat(health=100, version?:string, payload:Record<string,unknown>={}) {
-    return this.event({event_type:"HEARTBEAT",topic:"integration.heartbeat",health,status:"ONLINE",version,payload:{telemetry:payload}});
+  heartbeat(health=100, version?:string, payload:Record<string,unknown>={}, release?: DPNReleaseIdentity) {
+    const releaseIdentity = validateReleaseIdentity(release);
+    return this.event({event_type:"HEARTBEAT",topic:"integration.heartbeat",health,status:"ONLINE",version,payload:{telemetry:payload,...(releaseIdentity?{release:releaseIdentity}:{})}});
   }
 
   inbox(limit=100) {
