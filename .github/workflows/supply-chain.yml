@@ -1,0 +1,67 @@
+name: Supply Chain Integrity
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "53 8 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supply-chain-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-evidence:
+    name: Dependency evidence and SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install audited runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pip-audit cyclonedx-bom
+      - name: Audit runtime dependency resolution
+        run: python -m pip_audit -r requirements.txt --strict
+      - name: Generate CycloneDX SBOM
+        run: cyclonedx-py requirements requirements.txt --output-format JSON --output-file sbom.cdx.json
+      - name: Verify version and license metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python <<'PY'
+          import json
+          from pathlib import Path
+          version = Path("VERSION").read_text(encoding="utf-8").strip()
+          manifest = json.loads(Path("PACKAGE_MANIFEST.json").read_text(encoding="utf-8"))
+          if manifest.get("version") != version:
+              raise SystemExit(f"PACKAGE_MANIFEST.json version {manifest.get('version')!r} != VERSION {version!r}")
+          if manifest.get("repository", {}).get("source_version") != version:
+              raise SystemExit("PACKAGE_MANIFEST repository.source_version does not match VERSION")
+          license_text = Path("THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
+          required = ["FastAPI","Uvicorn","Pydantic","psutil","pywebview","pywin32","PyJWT","cryptography"]
+          missing = [name for name in required if name.lower() not in license_text.lower()]
+          if missing:
+              raise SystemExit("THIRD_PARTY_LICENSES.md missing runtime dependency records: " + ", ".join(missing))
+          print(f"Version/license metadata verified for {version}.")
+          PY
+      - name: Upload SBOM evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: operational-control-sbom
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
