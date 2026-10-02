@@ -30,6 +30,8 @@ from pydantic import BaseModel, Field, ConfigDict
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
+from app.repository_security import initialize_repository_security_schema
+
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 PACKAGE_ROOT = BASE_DIR.parent
@@ -1207,6 +1209,7 @@ def init_db() -> None:
     # every startup.  Keep this call here as well as in the bus handlers so a
     # freshly booted server is ready to accept signed integration events.
     ensure_delivery_schema(conn)
+    initialize_repository_security_schema(conn)
     conn.commit()
     conn.close()
 
