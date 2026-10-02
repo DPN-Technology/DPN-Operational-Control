@@ -110,3 +110,20 @@ def test_contract_rejects_parent_path_escape():
     errors = module.validate_control_contract_document(document)
 
     assert any("path" in error.lower() or ".." in error for error in errors)
+
+
+def test_validator_cli_runs_from_repository_root(tmp_path: Path):
+    import subprocess
+    import sys
+
+    path = tmp_path / "operational-control.json"
+    path.write_text(json.dumps(valid_document()), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, "tools/validate_control_contract.py", str(path)],
+        cwd=Path(__file__).resolve().parents[1],
+        text=True,
+        capture_output=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "DPN control contract OK" in result.stdout
