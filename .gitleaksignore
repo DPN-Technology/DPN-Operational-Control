@@ -1,0 +1,9 @@
+# Gitleaks exact-finding exceptions
+#
+# These fingerprints correspond only to historical false positives where
+# app/control_contract.py stores literal PEM header markers used to detect
+# private-key material in untrusted input. They do not contain key material.
+# Keep exceptions fingerprint-specific so all other secret findings remain blocking.
+
+5759d95f671cdf606b3478dbb0b83ef654a7c5c6:app/control_contract.py:private-key:37
+b2df986b70ce5cbba213bcafbe1a8c69ba859027:app/control_contract.py:private-key:37
