@@ -3,6 +3,11 @@
 <p align="center"><img alt="DPN Technology" src="https://img.shields.io/badge/DPN-Technology-111111?style=flat-square&logo=github"> <img alt="Development" src="https://img.shields.io/badge/Development-Active-FF273A?style=flat-square"> <img alt="Organization" src="https://img.shields.io/badge/Organization-DPN--Technology-FF273A?style=flat-square"></p>
 <!-- DPN-REPO-HERO:END -->
 
+<!-- DPN-REPO-SHOWCASE:START -->
+<p align="center"><img src=".github/repo-showcase.svg" alt="DPN Operational Control capabilities" width="100%"></p>
+<p align="center"><a href="https://github.com/DPN-Technology/DPN-Operational-Control/releases"><strong>Releases</strong></a>&nbsp;•&nbsp;<a href="https://github.com/DPN-Technology/DPN-Operational-Control/issues"><strong>Issues</strong></a>&nbsp;•&nbsp;<a href="https://github.com/DPN-Technology/DPN-Operational-Control/pulls"><strong>Pull Requests</strong></a></p>
+<!-- DPN-REPO-SHOWCASE:END -->
+
 # DPN Operational Control v0.13.0 - Advanced Control Fabric
 
 v0.13.0 turns the Control Server into a more complete operational fabric: authenticated operators, enrolled agents, live topology, signed integrations, durable delivery acknowledgements, workflow automation, and readiness reporting share one control plane.
