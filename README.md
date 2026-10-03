@@ -8,6 +8,62 @@
 <p align="center"><a href="https://github.com/DPN-Technology/DPN-Operational-Control/releases"><strong>Releases</strong></a>&nbsp;•&nbsp;<a href="https://github.com/DPN-Technology/DPN-Operational-Control/issues"><strong>Issues</strong></a>&nbsp;•&nbsp;<a href="https://github.com/DPN-Technology/DPN-Operational-Control/pulls"><strong>Pull Requests</strong></a></p>
 <!-- DPN-REPO-SHOWCASE:END -->
 
+<!-- DPN-REPO-DETAILS:START -->
+
+## Product Architecture
+
+```mermaid
+flowchart LR
+  O[Operator Console] --> API[FastAPI Control Plane]
+  API --> ID[Unified DPN Identity]
+  API --> OPS[Projects / Services / Assets]
+  API --> IF[Integration Fabric]
+  API --> AU[Automation Fabric]
+  AG[Endpoint Agents] --> API
+  SDK[Python / TypeScript SDKs] --> IF
+  API --> DB[(SQLite Runtime / Audit)]
+```
+
+## Feature Matrix
+
+| Area | What this repository covers |
+| --- | --- |
+| **Operations** | Projects, services, assets, topology, incidents and readiness |
+| **Identity** | Sessions, MFA, OAuth/OIDC, PKCE, device and client flows |
+| **Integration Fabric** | Signed events, routing, acknowledgements and health |
+| **Automation** | Workflow snapshots, approvals, gates and failure policies |
+
+## Visual Evidence
+
+<table>
+<tr>
+<td align="center"><img src=".github/repo-showcase.svg" alt="Repository architecture visual" width="100%"><br><sub>Repository architecture visual</sub></td>
+<td align="center"><img src=".github/readme-hero.svg" alt="DPN Operational Control hero" width="100%"><br><sub>DPN Operational Control hero</sub></td>
+</tr>
+</table>
+
+> Visuals above are repository-native assets or verified project captures already committed within the DPN organization. No synthetic runtime screenshot is presented as a real capture.
+
+## Install & Run
+
+| | |
+| --- | --- |
+| **Primary target** | Windows / Python |
+| **Fast path** | Use `start_desktop_windows.bat` for desktop mode or run the FastAPI control server with uvicorn. |
+| **Setup reference** | [Open setup documentation](docs/ARCHITECTURE.md) |
+
+## Security, Architecture & Release
+
+| Resource | Purpose |
+| --- | --- |
+| [Security policy](SECURITY.md) | Vulnerability reporting, protected-data guidance and security expectations |
+| [Architecture](docs/ARCHITECTURE.md) | Detailed system boundaries and engineering model |
+| [GitHub Releases](https://github.com/DPN-Technology/DPN-Operational-Control/releases) | Published versions and downloadable release artifacts |
+
+> **Repository presentation rule:** status, release and security claims in this README should stay tied to repository evidence. Visual polish must not imply a capability is production-ready when the underlying project documentation says otherwise.
+
+<!-- DPN-REPO-DETAILS:END -->
+
 # DPN Operational Control v0.13.0 - Advanced Control Fabric
 
 v0.13.0 turns the Control Server into a more complete operational fabric: authenticated operators, enrolled agents, live topology, signed integrations, durable delivery acknowledgements, workflow automation, and readiness reporting share one control plane.
