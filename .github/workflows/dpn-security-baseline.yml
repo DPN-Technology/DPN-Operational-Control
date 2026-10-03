@@ -22,7 +22,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Validate DPN governance files
         shell: bash
@@ -62,7 +64,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if git grep -nEI --             '-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----'             -- ':!*.md' ':!*.txt' ':!*.example' ':!*.sample'; then
+          matches="$(
+            git grep -nEI --               '^[[:space:]]*-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----[[:space:]]*$'               -- ':!*.md' ':!*.txt' ':!*.example' ':!*.sample' || true
+          )"
+          if [[ -n "$matches" ]]; then
+            printf '%s\n' "$matches"
             echo "::error::Private-key material appears to be committed."
             exit 1
           fi

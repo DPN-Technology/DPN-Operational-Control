@@ -25,6 +25,14 @@ DPN Operational Control does not vendor its Python dependencies into this reposi
 | Bandit | `bandit>=1.9.4,<2` | Apache-2.0 | Python static security analysis |
 | pip-audit | `pip-audit>=2.10.1,<3` | Apache-2.0 | Known-vulnerability dependency audit |
 
+## Security/build tooling
+
+| Component | Version | License family | Purpose |
+| --- | --- | --- | --- |
+| Gitleaks | 8.28.0 | MIT | Full-history secret scanning in GitHub Actions |
+
+The Gitleaks release archive is downloaded from upstream and verified against its pinned SHA-256 digest before installation.
+
 ## Supply-chain evidence
 
 CI resolves and audits the runtime dependency graph and generates a CycloneDX SBOM artifact. This provides reviewable dependency evidence; it is not a claim that artifacts are cryptographically signed or independently attested.
