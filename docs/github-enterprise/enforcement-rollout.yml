@@ -40,7 +40,7 @@ repositories:
     target_ruleset: E2
   - name: DPN-One
     tier: critical
-    rollout_pr: 21
+    rollout_pr: 23
     state: enforce-pr
     target_ruleset: E2
   - name: DPN-Human-Resources-Software
@@ -112,6 +112,6 @@ repositories:
     target_ruleset: E0
   - name: DreamBound-Adventures
     tier: standard
-    rollout_pr: 21
+    rollout_pr: 23
     state: enforce-pr
     target_ruleset: E0
