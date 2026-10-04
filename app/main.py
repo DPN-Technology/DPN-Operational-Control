@@ -236,8 +236,14 @@ def issue_identity_jwt(subject: str, audience: str, scopes: list[str], claims: d
     token=jwt.encode(payload, identity_private_key(), algorithm="RS256", headers={"kid":identity_kid(),"typ":"JWT"})
     return token,jti
 
+def secret_hash(value: str) -> str:
+    key = str(CONFIG["password_pepper"]).encode("utf-8")
+    return hmac.new(key, value.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
 def oauth_secret_hash(value: str) -> str:
-    return hashlib.sha256((str(CONFIG["password_pepper"])+value).encode()).hexdigest()
+    return secret_hash(value)
+
 
 def verify_pkce(verifier: str, challenge: str, method: str="S256") -> bool:
     if not challenge or method != "S256" or not 43 <= len(verifier) <= 128:
@@ -269,11 +275,11 @@ def password_matches(password: str, salt_text: str, expected: str) -> bool:
 
 
 def token_hash(token: str) -> str:
-    return hashlib.sha256((str(CONFIG["password_pepper"]) + token).encode("utf-8")).hexdigest()
+    return secret_hash(token)
 
 
 def recovery_hash(code: str) -> str:
-    return hashlib.sha256((str(CONFIG["password_pepper"]) + code.upper().replace("-", "")).encode("utf-8")).hexdigest()
+    return secret_hash(code.upper().replace("-", ""))
 
 
 def save_config() -> None:
