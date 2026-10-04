@@ -56,12 +56,12 @@ repositories:
 
   - name: DPN-Network-Mapper
     tier: elevated
-    rollout_pr: 13
+    rollout_pr: 15
     state: enforce-pr
     target_ruleset: E1
   - name: DPN-OS
     tier: elevated
-    rollout_pr: 4
+    rollout_pr: 6
     state: enforce-pr
     target_ruleset: E1
   - name: DPN-Service-Desk
@@ -71,12 +71,12 @@ repositories:
     target_ruleset: E1
   - name: DPN-Aqua-Labs-Point-of-Sale-System
     tier: elevated
-    rollout_pr: 41
+    rollout_pr: 44
     state: enforce-pr
     target_ruleset: E1
   - name: DPN-Death-the-Developer
     tier: elevated
-    rollout_pr: 3
+    rollout_pr: 8
     state: enforce-pr
     target_ruleset: E1
 
@@ -88,30 +88,30 @@ repositories:
   - name: DPN-Technology.github.io
     tier: standard
     rollout_pr: 2
-    state: enforce-pr
+    state: enforced
     target_ruleset: E0
   - name: DPN-QB-FiveM-Scripts
     tier: standard
     rollout_pr: 140
-    state: enforce-pr
+    state: enforced
     target_ruleset: E0
   - name: DPN-Tool-Die-Simulator
     tier: standard
-    rollout_pr: 4
+    rollout_pr: 6
     state: enforce-pr
     target_ruleset: E0
   - name: DPN-War-Simulator
     tier: standard
-    rollout_pr: 20
+    rollout_pr: 22
     state: enforce-pr
     target_ruleset: E0
   - name: MemeSpace
     tier: standard
-    rollout_pr: 5
+    rollout_pr: 11
     state: enforce-pr
     target_ruleset: E0
   - name: DreamBound-Adventures
     tier: standard
     rollout_pr: 23
-    state: enforce-pr
+    state: enforced
     target_ruleset: E0
