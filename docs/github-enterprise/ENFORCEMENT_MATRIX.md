@@ -34,11 +34,11 @@ Critical enforcement requires security policy, CODEOWNERS, PR evidence, third-pa
 
 | Repository | Rollout PR | Current phase | Target |
 | --- | ---: | --- | --- |
-| DPN Network Mapper | #13 | Enforce PR | E1 |
-| DPN OS | #4 | Enforce PR | E1 |
+| DPN Network Mapper | #15 | Enforce PR | E1 |
+| DPN OS | #6 | Enforce PR | E1 |
 | DPN Service Desk | #15 | Enforce PR | E1 |
-| DPN Aqua Labs POS | #41 | Enforce PR | E1 |
-| DPN Death the Developer | #3 | Enforce PR | E1 |
+| DPN Aqua Labs POS | #44 | Enforce PR | E1 |
+| DPN Death the Developer | #8 | Enforce PR | E1 |
 
 Elevated enforcement uses the same source/supply-chain requirements as Critical, with less restrictive review/bypass policy at the Enterprise ruleset layer.
 
@@ -47,12 +47,12 @@ Elevated enforcement uses the same source/supply-chain requirements as Critical,
 | Repository | Rollout PR | Current phase | Target |
 | --- | ---: | --- | --- |
 | DPN Website | #4 | Enforce PR | E0 |
-| DPN Technology GitHub Command Center | #2 | Enforce PR | E0 |
-| DPN QB FiveM Scripts | #120 | Enforce PR | E0 |
-| DPN Tool & Die Simulator | #4 | Enforce PR | E0 |
-| DPN War Simulator | #20 | Enforce PR | E0 |
-| MemeSpace | #5 | Enforce PR | E0 |
-| DreamBound Adventures | #21 | Enforce PR | E0 |
+| DPN Technology GitHub Command Center | #2 | Enforced | E0 |
+| DPN QB FiveM Scripts | #120 | Enforced | E0 |
+| DPN Tool & Die Simulator | #6 | Enforce PR | E0 |
+| DPN War Simulator | #22 | Enforce PR | E0 |
+| MemeSpace | #11 | Enforced | E0 |
+| DreamBound Adventures | #21 | Enforced | E0 |
 
 Standard enforcement requires security policy, PR evidence, explicit workflow permissions, immutable external Action references and sensitive-file protection. CODEOWNERS/dependency records are optional unless repository-specific policy makes them required.
 
