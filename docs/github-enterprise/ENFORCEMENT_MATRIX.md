@@ -20,8 +20,8 @@ A repository does not become **ENFORCED** merely because a workflow file exists.
 | Repository | Rollout PR | Current phase | Target |
 | --- | ---: | --- | --- |
 | `.github` control plane | DPN-Technology/.github#6 | **Enforced** | E2 / control plane |
-| DPN Operational Control | #19 | Enforce PR | E2 |
-| DPN Executive Control System | #16 | Enforce PR | E2 |
+| DPN Operational Control | #24 | Enforce PR | E2 |
+| DPN Executive Control System | #18 | Enforce PR | E2 |
 | DPN WatchTower | #12 | Enforce PR | E2 |
 | DPN AI | #148 | Enforce PR | E2 |
 | DPN One | #21 | Enforce PR | E2 |
