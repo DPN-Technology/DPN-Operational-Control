@@ -20,12 +20,12 @@ repositories:
     target_ruleset: E2
   - name: DPN-Operational-Control
     tier: critical
-    rollout_pr: 19
+    rollout_pr: 24
     state: enforce-pr
     target_ruleset: E2
   - name: DPN-Executive-Control-System
     tier: critical
-    rollout_pr: 16
+    rollout_pr: 18
     state: enforce-pr
     target_ruleset: E2
   - name: DPN-Watch-Tower
