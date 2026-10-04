@@ -26,7 +26,7 @@ A repository does not become **ENFORCED** merely because a workflow file exists.
 | DPN AI | #148 | **Enforced** | E2 |
 | DPN One | #23 | Enforce PR | E2 |
 | DPN Human Resources Software | #17 | Enforce PR | E2 |
-| DPN Workforce Time Management System | #10 | Enforce PR | E2 |
+| DPN Workforce Time Management System | #11 | Enforce PR | E2 |
 
 Critical enforcement requires security policy, CODEOWNERS, PR evidence, third-party dependency/license evidence, explicit Actions permissions and immutable external Action references.
 
