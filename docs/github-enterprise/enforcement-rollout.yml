@@ -16,7 +16,7 @@ repositories:
     tier: critical
     rollout_pr: 6
     rollout_repo: DPN-Technology/.github
-    state: enforce-pr
+    state: enforced
     target_ruleset: E2
   - name: DPN-Operational-Control
     tier: critical
