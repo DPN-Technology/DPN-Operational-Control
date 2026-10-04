@@ -36,7 +36,7 @@ repositories:
   - name: DPN-AI
     tier: critical
     rollout_pr: 148
-    state: enforce-pr
+    state: enforced
     target_ruleset: E2
   - name: DPN-One
     tier: critical
