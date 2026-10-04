@@ -24,7 +24,7 @@ A repository does not become **ENFORCED** merely because a workflow file exists.
 | DPN Executive Control System | #18 | Enforce PR | E2 |
 | DPN WatchTower | #14 | Enforce PR | E2 |
 | DPN AI | #148 | **Enforced** | E2 |
-| DPN One | #21 | Enforce PR | E2 |
+| DPN One | #23 | Enforce PR | E2 |
 | DPN Human Resources Software | #17 | Enforce PR | E2 |
 | DPN Workforce Time Management System | #10 | Enforce PR | E2 |
 
