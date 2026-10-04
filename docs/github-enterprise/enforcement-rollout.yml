@@ -30,7 +30,7 @@ repositories:
     target_ruleset: E2
   - name: DPN-Watch-Tower
     tier: critical
-    rollout_pr: 12
+    rollout_pr: 14
     state: enforce-pr
     target_ruleset: E2
   - name: DPN-AI
@@ -92,7 +92,7 @@ repositories:
     target_ruleset: E0
   - name: DPN-QB-FiveM-Scripts
     tier: standard
-    rollout_pr: 120
+    rollout_pr: 140
     state: enforce-pr
     target_ruleset: E0
   - name: DPN-Tool-Die-Simulator
