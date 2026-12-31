@@ -89,6 +89,15 @@ def test_mfa_reenrollment_does_not_disable_current_factor(identity_api):
         assert conn.execute("SELECT mfa_enabled FROM credentials WHERE principal_id='USR-EXEC-01'").fetchone()[0] == 1
 
 
+def test_runtime_identity_metadata_uses_canonical_version(identity_api):
+    setup = identity_api.get("/api/v1/setup/status")
+    assert setup.status_code == 200
+    assert setup.json()["version"] == main.VERSION
+    discovery = identity_api.get("/api/v1/identity/discovery")
+    assert discovery.status_code == 200
+    assert discovery.json()["version"] == main.VERSION
+
+
 def test_identity_and_security_reads_require_administrator(identity_api):
     client = identity_api
     _create_user(client)
@@ -180,3 +189,15 @@ def test_initial_password_must_be_changed_and_legacy_key_is_privileged(identity_
 
 def test_integration_bus_status_requires_session(identity_api):
     assert identity_api.get("/api/v1/integration-bus/status", headers={"Authorization": ""}).status_code == 401
+
+
+def test_security_policy_boolean_values_are_parsed_strictly(identity_api):
+    response = identity_api.patch("/api/v1/security/policies/legacy_agent_key_enabled", json={"value": "false"})
+    assert response.status_code == 200, response.text
+    assert response.json()["policies"]["legacy_agent_key_enabled"] is False
+
+    response = identity_api.patch("/api/v1/security/policies/legacy_agent_key_enabled", json={"value": "true"})
+    assert response.status_code == 200, response.text
+    assert response.json()["policies"]["legacy_agent_key_enabled"] is True
+
+    assert identity_api.patch("/api/v1/security/policies/legacy_agent_key_enabled", json={"value": "not-a-boolean"}).status_code == 400
