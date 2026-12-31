@@ -4,6 +4,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const source = fs.readFileSync(path.join(__dirname, '../app/static/app.js'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '../app/static/index.html'), 'utf8');
+
+test('live browser surfaces do not expose stale release versions', () => {
+  assert.doesNotMatch(html, /v0\.11\.0|\/ 0\.11\.0|Control Server v0\.11\.0/i);
+  assert.match(html, /v0\.13\.0/);
+});
 // These action handlers are line-scoped in the shipped UI. Evaluate their actual
 // source with only the network and presentation boundaries replaced.
 function actions(names, deps) {
