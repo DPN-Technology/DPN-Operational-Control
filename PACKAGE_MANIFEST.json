@@ -9,8 +9,8 @@
     "service and agent heartbeat decay, workflow automation, and readiness reporting"
   ],
   "verification": {
-    "python_tests": "47 passed",
-    "ui_tests": "7 passed",
+    "python_tests": "78 passed",
+    "ui_tests": "8 passed",
     "compile_checks": "python compileall + node --check"
   },
   "repository": {

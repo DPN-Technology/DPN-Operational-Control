@@ -1068,7 +1068,7 @@ def init_db() -> None:
     fresh_catalog = cur.execute("SELECT COUNT(*) FROM projects").fetchone()[0] == 0
     if cur.execute("SELECT COUNT(*) FROM projects").fetchone()[0] == 0:
         projects = [
-            ("DPN-PROJ-0001", "DPN Operational Control", "Control Plane", "ONLINE", 100, "0.11.0", "DPN Technology", "Production", "Central operational command, observability, identity and zero-trust orchestration platform."),
+            ("DPN-PROJ-0001", "DPN Operational Control", "Control Plane", "ONLINE", 100, VERSION, "DPN Technology", "Production", "Central operational command, observability, identity and zero-trust orchestration platform."),
             ("DPN-PROJ-0002", "DPN ECS", "Infrastructure", "ONLINE", 99, "3.4.1", "DPN Technology", "Production", "Endpoint and infrastructure control system."),
             ("DPN-PROJ-0003", "DPN WatchTower", "Observability", "ONLINE", 100, "2.2.0", "DPN Technology", "Production", "Monitoring and intelligent alerting layer."),
             ("DPN-PROJ-0004", "Death the Developer", "Development", "DEGRADED", 87, "0.10.2", "DPN Technology", "Development", "Local autonomous coding and repository agent."),
@@ -1090,7 +1090,7 @@ def init_db() -> None:
         cur.execute("UPDATE services SET status='AWAITING_LINK',health=0,latency=0,last_heartbeat='' WHERE service_id<>'svc-oc-api'")
         cur.execute("UPDATE projects SET status='AWAITING_LINK',health=0 WHERE project_id<>'DPN-PROJ-0001'")
         events = [
-            ("system", "Operational Control", "DPN Operational Control v0.11.0 initialized", utcnow()),
+            ("system", "Operational Control", f"DPN Operational Control v{VERSION} initialized", utcnow()),
             ("security", "Identity", "Executive control channel armed", utcnow()),
         ]
         cur.executemany("INSERT INTO events(event_type,source,message,created_at) VALUES(?,?,?,?)", events)
@@ -1801,7 +1801,7 @@ def create_session(conn: sqlite3.Connection, principal_id: str, request: Request
 @app.get("/api/v1/setup/status")
 def setup_status() -> dict[str, Any]:
     conn = db(); count = conn.execute("SELECT COUNT(*) FROM credentials").fetchone()[0]; conn.close()
-    return {"setup_required": count == 0, "authentication_enforced": True, "version": "0.11.0", "instance_id": CONFIG["instance_id"]}
+    return {"setup_required": count == 0, "authentication_enforced": True, "version": VERSION, "instance_id": CONFIG["instance_id"]}
 
 
 @app.post("/api/v1/setup/bootstrap")
@@ -2979,7 +2979,7 @@ def rotate_identity_client(client_id: str, request: Request) -> dict[str,Any]:
 
 @app.get("/api/v1/identity/discovery")
 def identity_discovery() -> dict[str,Any]:
-    return {"issuer":CONFIG.get("identity_issuer","dpn://identity"),"product":"Unified DPN Identity","version":"0.11.0","authentication":["password","totp","recovery_code"],"authorization":["RBAC","clearance","groups","application_scopes"],"token_model":"DPN bearer session (OAuth/OIDC compatibility planned)","endpoints":{"login":"/api/v1/auth/login","me":"/api/v1/auth/me","directory":"/api/v1/identity"}}
+    return {"issuer":CONFIG.get("identity_issuer","dpn://identity"),"product":"Unified DPN Identity","version":VERSION,"authentication":["password","totp","recovery_code"],"authorization":["RBAC","clearance","groups","application_scopes"],"token_model":"DPN bearer session (OAuth/OIDC compatibility planned)","endpoints":{"login":"/api/v1/auth/login","me":"/api/v1/auth/me","directory":"/api/v1/identity"}}
 
 @app.get("/api/v1/auth/profile")
 def self_profile(request: Request) -> dict[str,Any]:
@@ -3031,7 +3031,13 @@ def update_security_policy(policy_key: str, payload: SecurityPolicyUpdate, reque
     }
     if policy_key not in allowed: raise HTTPException(status_code=400,detail="Unknown or immutable security policy")
     kind,lo,hi=allowed[policy_key]; value=payload.value
-    if kind=="bool": value=bool(value)
+    if kind=="bool":
+        if isinstance(value, bool):
+            value=value
+        elif isinstance(value, str) and value.strip().lower() in {"true", "false"}:
+            value=value.strip().lower()=="true"
+        else:
+            raise HTTPException(status_code=400,detail="Policy requires a boolean value")
     else:
         try:value=int(value)
         except Exception:raise HTTPException(status_code=400,detail="Policy requires an integer value")
