@@ -9,7 +9,7 @@
 | Check | Command | Result |
 |---|---|---|
 | Python tests | `.venv\Scripts\python.exe -m pytest -q` | 78 passed; 1 FastAPI/Starlette deprecation warning |
-| UI behavior tests | `node --test tests/ui_behavior.test.cjs` | 7 passed |
+| UI behavior tests | `node --test tests/ui_behavior.test.cjs` | 8 passed |
 | Ruff | `.venv\Scripts\python.exe -m ruff check .` | Passed |
 | Python compile | `.venv\Scripts\python.exe -m compileall -q app agent sdk tools desktop.py windows_service.py` | Passed |
 | JavaScript syntax | `node --check app/static/app.js` | Passed |

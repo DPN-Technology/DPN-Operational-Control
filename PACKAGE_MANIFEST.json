@@ -10,7 +10,7 @@
   ],
   "verification": {
     "python_tests": "78 passed",
-    "ui_tests": "7 passed",
+    "ui_tests": "8 passed",
     "compile_checks": "python compileall + node --check"
   },
   "repository": {
